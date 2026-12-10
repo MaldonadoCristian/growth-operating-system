@@ -5,9 +5,15 @@
       "topic": "Ralph Lauren: el hombre que convirtió la ropa en un estilo de vida",
       "created_at": "2026-12-10T20:22:48+00:00",
       "state": "QA_PASSED"
+    },
+    "bluemoney-20261210-ralph-lauren-el-hombre-que-v2": {
+      "brand": "bluemoney",
+      "topic": "Ralph Lauren: el hombre que convirtió la ropa en un estilo de vida",
+      "created_at": "2026-12-10T21:01:16+00:00",
+      "state": "SCRIPT_DRAFT"
     }
   },
   "topics": {
-    "ece2f3918b4ad79d": "bluemoney-20261210-ralph-lauren-el-hombre-que"
+    "ece2f3918b4ad79d": "bluemoney-20261210-ralph-lauren-el-hombre-que-v2"
   }
 }

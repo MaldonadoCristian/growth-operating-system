@@ -1,0 +1,43 @@
+{
+  "content_id": "bluemoney-20261210-ralph-lauren-el-hombre-que-v2",
+  "title": "Ralph Lauren: de vender corbatas a vender un mundo (45 s)",
+  "pillar": "historias",
+  "hook": "Ralph Lauren no nació millonario ni heredó una marca de lujo.",
+  "hooks": [
+    "Ralph Lauren no nació millonario ni heredó una marca de lujo.",
+    "Una de las marcas más lujosas del mundo empezó con un pibe del Bronx vendiendo corbatas.",
+    "La chomba más copiada de la historia no vende ropa: vende un mundo."
+  ],
+  "voice_direction": {"1": "[curious]", "4": "[dramatically]", "6": "[warmly]", "7": "[curious]", "cta": "[softly]"},
+  "scenes": [
+    {"id": 1, "text": "Ralph Lauren no nació millonario ni heredó una marca de lujo. Empezó vendiendo corbatas.",
+     "visual": {"kind": "motion", "motion": {"type": "kinetic", "lines": ["No nació", "millonario", "Vendía corbatas"], "highlight": [1]},
+                "proposal": "Tipografía cinética: las frases entran una a una al ritmo de la voz."}},
+    {"id": 2, "text": "En 1967 lanzó su propia línea de corbatas bajo un nombre: Polo.",
+     "visual": {"kind": "motion", "motion": {"type": "counter", "from": 1939, "to": 1967, "label": "Nace Polo"},
+                "proposal": "Contador de años desde 1939 (nacimiento) hasta 1967, aparece 'Nace Polo'."}},
+    {"id": 3, "text": "En 1972 llegó la prenda que lo cambió todo: la chomba Polo, en 24 colores.",
+     "visual": {"kind": "motion", "motion": {"type": "swatches", "count": 24, "label": "1972 · 24 colores"},
+                "proposal": "Grilla de 24 colores que se completa cuadro por cuadro mientras se nombran."}},
+    {"id": 4, "text": "Pero su jugada más inteligente fue entender que la gente no compraba una camisa. Compraba una imagen:",
+     "visual": {"kind": "motion", "motion": {"type": "kinetic", "lines": ["No compraban", "una camisa.", "Compraban", "una imagen"], "highlight": [3]},
+                "proposal": "Contraste tipográfico: 'una camisa' en blanco, 'una imagen' en el color de acento."}},
+    {"id": 5, "text": "elegancia, deporte, tradición y ese estilo americano de película.",
+     "visual": {"kind": "motion", "motion": {"type": "list", "items": ["Elegancia", "Deporte", "Tradición", "De película"]},
+                "proposal": "Cada valor aparece grande al decirse y queda apilado: el 'universo' que vendía."}},
+    {"id": 6, "text": "Por eso no se trata solo de lo que vendés, sino del mundo que hacés sentir.",
+     "visual": {"kind": "motion", "motion": {"type": "timeline", "from": "1967", "to": "HOY", "caption": "No vendés ropa: vendés un mundo"},
+                "proposal": "Línea de tiempo 1967 → hoy que se dibuja, con la frase para guardar."}},
+    {"id": 7, "text": "¿Qué marca es, para vos, mucho más que ropa?",
+     "visual": {"kind": "motion", "motion": {"type": "kinetic", "lines": ["¿Qué marca es", "más que ropa?"], "highlight": [1]},
+                "proposal": "Pregunta directa en tipografía grande, invita a comentar con una marca concreta."}}
+  ],
+  "cta": "Bluemoney Culture. La cultura detrás de lo que vestimos.",
+  "caption": "Empezó vendiendo corbatas en 1967 y terminó construyendo uno de los universos más reconocibles de la moda.\nLa clave de Ralph Lauren nunca fue solo la chomba: fue el mundo que hacía sentir.\n\n¿Qué marca es, para vos, mucho más que ropa?",
+  "hashtags": ["#RalphLauren", "#PoloRalphLauren", "#historiadelamoda"],
+  "sources": [
+    {"title": "Ralph Lauren – Wikipedia", "url": "https://en.wikipedia.org/wiki/Ralph_Lauren", "claim": "Nació en el Bronx (1939), hijo de inmigrantes; lanzó la empresa en 1967 con corbatas"},
+    {"title": "Lauren Creates the Polo Clothing Line – EBSCO Research Starters", "url": "https://www.ebsco.com/research-starters/history/lauren-creates-polo-clothing-line", "claim": "El nombre Polo surge en 1967; las corbatas llevaban la etiqueta Polo"},
+    {"title": "Ralph Lauren Corporation – Wikipedia", "url": "https://en.wikipedia.org/wiki/Ralph_Lauren_Corporation", "claim": "En 1972 lanzó la chomba de algodón en 24 colores"}
+  ]
+}

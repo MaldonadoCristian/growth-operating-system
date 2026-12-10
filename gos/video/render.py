@@ -64,7 +64,7 @@ def render(item: Item) -> dict[str, Any]:
         segments.append((text_card(build / "intro.jpg", vis["intro"]["text"], vis, W, H), intro))
     for i, scene in enumerate(script.scenes):
         dur = starts[i + 1] - starts[i]
-        imgs = sorted(build.glob(f"scene_{scene.id:02d}_*.jpg"))
+        imgs = sorted([*build.glob(f"scene_{scene.id:02d}_*.jpg"), *build.glob(f"scene_{scene.id:02d}_*.motion.json")])
         if not imgs:
             raise RuntimeError(f"Falta el visual de la escena {scene.id}: corré `gos assets` primero.")
         for img in imgs:     # varias imágenes reparten la duración de la escena
@@ -80,7 +80,11 @@ def render(item: Item) -> dict[str, Any]:
     for k, (img, dur) in enumerate(segments):
         clip = build / f"clip_{k:02d}.mp4"
         extra = T if k < len(segments) - 1 else 0
-        _kenburns(img, clip, dur + extra, fps, W, H, zoom, k)
+        if img.name.endswith(".motion.json"):
+            from gos.video.motion import render_motion
+            render_motion(json.loads(img.read_text(encoding="utf-8")), vis, clip, dur + extra, fps, W, H)
+        else:
+            _kenburns(img, clip, dur + extra, fps, W, H, zoom, k)
         clips.append(clip)
 
     # Cadena de transiciones (offset = suma de duraciones visibles previas).

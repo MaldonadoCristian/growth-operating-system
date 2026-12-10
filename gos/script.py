@@ -15,7 +15,8 @@ FACTUAL_PILLARS = {"historias", "educacion", "educativo", "autoridad", "growth",
 
 
 class Visual(BaseModel):
-    kind: Literal["image", "text_card"] = "text_card"
+    kind: Literal["image", "text_card", "motion"] = "text_card"
+    motion: dict = {}                     # kind=motion: {"type": kinetic|counter|swatches|list|timeline, ...}
     proposal: str = ""                    # propuesta visual de la escena (qué se ve y por qué)
     query: str = ""                       # qué buscar si kind=image (en inglés rinde más en bancos)
     images: int = Field(default=1, ge=1, le=4)   # cuántas imágenes alternar en la escena
@@ -46,6 +47,7 @@ class Script(BaseModel):
     caption: str
     hashtags: list[str] = []
     sources: list[Source] = []
+    voice_direction: dict[str, str] = {}  # escena -> etiquetas de interpretación para eleven_v4, ej. "[curious]"
 
     @field_validator("hashtags")
     @classmethod
@@ -60,6 +62,17 @@ def words(text: str) -> list[str]:
 def narration_text(script: Script) -> str:
     parts = [s.text.strip() for s in script.scenes] + [script.cta.strip()]
     return " ".join(p for p in parts if p)
+
+
+def tts_text(script: "Script") -> str:
+    """Texto para el TTS: narración + etiquetas de interpretación (no se muestran en subtítulos)."""
+    parts = []
+    for s in script.scenes:
+        tag = script.voice_direction.get(str(s.id), "")
+        parts.append(f"{tag} {s.text.strip()}".strip())
+    tag = script.voice_direction.get("cta", "")
+    parts.append(f"{tag} {script.cta.strip()}".strip())
+    return " ".join(parts)
 
 
 def estimate_seconds(script: Script, brand: dict[str, Any]) -> float:
@@ -82,7 +95,10 @@ def load_script(item: Item) -> Script:
 
 def script_hash(script: Script) -> str:
     """Hash de lo que se va a narrar y mostrar: si cambia, la aprobación deja de valer."""
-    return sha256_json({"scenes": [s.model_dump() for s in script.scenes], "cta": script.cta})
+    data = {"scenes": [s.model_dump() for s in script.scenes], "cta": script.cta}
+    if script.voice_direction:
+        data["voice_direction"] = script.voice_direction
+    return sha256_json(data)
 
 
 def check(item: Item) -> dict[str, Any]:
@@ -111,6 +127,9 @@ def check(item: Item) -> dict[str, Any]:
     if script.pillar in FACTUAL_PILLARS and not script.sources:
         errors.append("Pilar factual sin fuentes: agregá al menos una fuente verificable en 'sources'.")
     for s in script.scenes:
+        if s.visual.kind == "motion" and s.visual.motion.get("type") not in (
+                "kinetic", "counter", "swatches", "list", "timeline"):
+            errors.append(f"Escena {s.id}: animación inválida {s.visual.motion.get('type')!r}.")
         if s.visual.kind == "image" and not (s.visual.asset or s.visual.query):
             errors.append(f"Escena {s.id}: imagen sin 'asset' ni 'query'.")
     if len(set(s.text.strip() for s in script.scenes)) < len(script.scenes):

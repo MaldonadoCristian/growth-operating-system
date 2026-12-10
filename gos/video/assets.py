@@ -31,11 +31,17 @@ def prepare(item: Item) -> dict[str, Any]:
     chosen = load_visuals(item)
     build = item.path("build")
     build.mkdir(exist_ok=True)
-    for old in build.glob("scene_*.jpg"):
+    for old in [*build.glob("scene_*.jpg"), *build.glob("scene_*.motion.json")]:
         old.unlink()
     manifest: list[dict[str, Any]] = []
     for scene in script.scenes:
         v = scene.visual
+        if v.kind == "motion":   # se genera en el render con la duración exacta de la escena
+            spec = item.path("build", f"scene_{scene.id:02d}_1.motion.json")
+            spec.write_text(json.dumps(v.motion, ensure_ascii=False), encoding="utf-8")
+            manifest.append({"scene": scene.id, "kind": v.kind, "file": str(spec.relative_to(item.dir)),
+                             "placeholder": False, **OWN})
+            continue
         if v.kind == "text_card":
             out = build / f"scene_{scene.id:02d}_1.jpg"
             text_card(out, v.on_screen or scene.text[:40], vis, vid["width"], vid["height"], variant=scene.id)
