@@ -1,0 +1,98 @@
+"""Generación de narración: guardias de aprobación, caché por hash, topes y registro de consumo."""
+from __future__ import annotations
+
+import csv
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+from gos import config
+from gos.brands import load_brand
+from gos.script import assert_approved, narration_text
+from gos.state import Item, sha256_json
+from gos.voice.providers import VoiceError, get_provider
+
+LEDGER_FIELDS = ["at", "month", "content_id", "provider", "model", "chars", "billed_chars", "cache_hit"]
+
+
+def ledger_path() -> Path:
+    return config.DATA_DIR / "voice_usage.csv"
+
+
+def month_usage(provider: str = "elevenlabs", month: str | None = None) -> int:
+    month = month or datetime.now(timezone.utc).strftime("%Y-%m")
+    path = ledger_path()
+    if not path.exists():
+        return 0
+    with path.open(encoding="utf-8") as f:
+        return sum(int(r["billed_chars"]) for r in csv.DictReader(f)
+                   if r["month"] == month and r["provider"] == provider and r["cache_hit"] == "0")
+
+
+def record(row: dict[str, Any]) -> None:
+    path = ledger_path()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new = not path.exists()
+    with path.open("a", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=LEDGER_FIELDS)
+        if new:
+            w.writeheader()
+        w.writerow(row)
+
+
+def generate(item: Item, provider_name: str | None = None, dry_run: bool = False) -> dict[str, Any]:
+    item.require_at_least("SCRIPT_APPROVED")
+    script = assert_approved(item)
+    brand = load_brand(item.brand)
+    provider = get_provider(provider_name)
+    text = narration_text(script)
+    identity = provider.identity(brand["voice"])
+    key = sha256_json({"text": text, **identity})
+    cache_dir = config.CACHE_DIR / "voice"
+    cached_mp3, cached_meta = cache_dir / f"{key}.mp3", cache_dir / f"{key}.json"
+    month = datetime.now(timezone.utc).strftime("%Y-%m")
+    info = {"provider": provider.name, "chars": len(text), "cache_key": key[:12],
+            "cache_hit": cached_mp3.exists() and cached_meta.exists()}
+
+    if provider.billable and not info["cache_hit"]:
+        per_item = config.env_int("ELEVENLABS_MAX_CHARS_PER_ITEM", 1200)
+        monthly = config.env_int("ELEVENLABS_MONTHLY_CHAR_LIMIT", 25000)
+        used = month_usage(provider.name, month)
+        info.update(month_used=used, month_limit=monthly)
+        if len(text) > per_item:
+            raise VoiceError(f"El guion tiene {len(text)} caracteres y el tope por pieza es {per_item}.")
+        if used + len(text) > monthly:
+            raise VoiceError(f"Superaría el tope mensual: {used}+{len(text)} > {monthly} caracteres.")
+    if dry_run:
+        info["dry_run"] = True
+        return info
+
+    if info["cache_hit"]:
+        audio, meta = cached_mp3.read_bytes(), json.loads(cached_meta.read_text(encoding="utf-8"))
+        billed = 0
+    else:
+        res = provider.synthesize(text, brand["voice"])
+        audio, billed = res.audio, res.billed_chars
+        meta = {"words": res.words, "timing_source": res.timing_source, "identity": {
+            k: v for k, v in identity.items() if k != "voice_id"}}
+        cache_dir.mkdir(parents=True, exist_ok=True)
+        cached_mp3.write_bytes(audio)
+        cached_meta.write_text(json.dumps(meta, ensure_ascii=False), encoding="utf-8")
+
+    out_dir = item.path("audio")
+    out_dir.mkdir(exist_ok=True)
+    (out_dir / "narration.mp3").write_bytes(audio)
+    (out_dir / "words.json").write_text(json.dumps(meta["words"], indent=1, ensure_ascii=False), encoding="utf-8")
+    record({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "month": month, "content_id": item.id,
+            "provider": provider.name, "model": identity.get("model", identity.get("voice", "")),
+            "chars": len(text), "billed_chars": billed, "cache_hit": int(info["cache_hit"])})
+    item.data["voice"] = {"provider": provider.name, "approved_hash": item.data["approval"]["hash"],
+                          "timing_source": meta["timing_source"], "chars": len(text), "billed_chars": billed,
+                          "cache_key": key[:12], "publishable": provider.name != "offline"}
+    if item.state != "VOICED":  # re-ejecutar invalida las etapas posteriores
+        item.transition("VOICED", note=f"narración {provider.name}{' (caché)' if info['cache_hit'] else ''}")
+    else:
+        item.save()
+    info["billed_chars"] = billed
+    return info

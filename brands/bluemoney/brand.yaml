@@ -1,0 +1,45 @@
+slug: bluemoney
+name: BlueMoney
+type: own_business            # own_business | client | personal
+description: Ropa seleccionada y prendas de marca. Comunidad en Instagram, WhatsApp y el equipo BlueMoney FC.
+audience:
+  primary: Jóvenes de 18 a 35 años, urbanos, interesados en streetwear, marcas y ropa seleccionada a buen precio.
+  pains: [Ropa de marca cara, miedo a comprar fardos sin saber, no saber identificar prendas originales]
+  desires: [Vestir distinto, conocer la historia detrás de las marcas, pertenecer a una comunidad]
+tone:
+  voice: Cercano, urbano, con conocimiento. Rioplatense (vos). Seguro pero sin soberbia.
+  do: [Contar historias concretas con datos verificables, usar lenguaje de barrio sin exagerar, cerrar invitando a la comunidad]
+  dont: [Prometer originalidad sin verificar, inventar datos históricos, sonar a publicidad tradicional]
+pillars:
+  - {id: historias, name: Historias de marcas y diseñadores, weight: 0.30}
+  - {id: educacion, name: Educación sobre ropa, fardos y vintage, weight: 0.25}
+  - {id: cultura, name: Cultura streetwear, weight: 0.20}
+  - {id: producto, name: Productos y selección de prendas, weight: 0.15}
+  - {id: comunidad, name: Comunidad y fútbol, weight: 0.10}
+objectives: [Construir comunidad, Aumentar alcance, Sumar personas al grupo de WhatsApp, Generar ventas]
+cta:
+  default: Sumate al grupo de WhatsApp de BlueMoney. Link en la bio.
+  variants:
+    - Seguinos para más historias de marcas.
+    - Escribinos por DM si querés esta prenda.
+hashtags: ["#BlueMoney", "#ropaseleccionada", "#streetwear", "#vintage"]
+voice:
+  provider: elevenlabs
+  voice_id_env: ELEVENLABS_VOICE_ID    # clon de Cristian (narra BlueMoney)
+  model_id: eleven_multilingual_v2
+  settings: {stability: 0.45, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true, speed: 1.0}
+  words_per_second: 2.6               # ritmo estimado para calcular duración
+visual:
+  palette: {primary: "#0B3D91", secondary: "#0A0A0A", accent: "#F5C400", text: "#FFFFFF"}
+  font_title: Inter Display Black
+  font_body: Inter SemiBold
+  subtitles: {font: Inter Black, size: 88, primary: "#FFFFFF", highlight: "#F5C400", outline: "#000000", position_y: 0.68, words_per_line: 3, uppercase: true}
+  intro: {enabled: true, duration: 1.2, text: "BLUEMONEY"}
+  outro: {enabled: true, duration: 2.5, text: "SUMATE A LA COMUNIDAD", subtext: "Link en la bio"}
+  motion: {zoom: 0.12, transition: fade, transition_duration: 0.35}
+  logo: null                           # assets/logo.png cuando lo tengas
+music:
+  default: assets/music/gos_ambient_pulse.m4a
+  volume_db: -20
+  duck: true
+video: {width: 1080, height: 1920, fps: 30, min_seconds: 30, max_seconds: 50}

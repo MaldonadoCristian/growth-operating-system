@@ -1,0 +1,46 @@
+slug: jaman
+name: Jaman
+type: client
+description: "Constructora. Primer cliente del GOS (30 videos por mes, Meta Ads, captación, HubSpot y reporting)."
+audience:
+  primary: Familias y pequeños inversores que quieren construir o ampliar su casa en la zona de cobertura de Jaman.
+  pains: [Miedo a sobrecostos, obras que no terminan, no saber por dónde empezar, desconfianza de constructoras]
+  desires: [Presupuesto claro, plazos cumplidos, seguimiento transparente, casa bien terminada]
+tone:
+  voice: Profesional, claro, confiable y cercano. Rioplatense (vos). Explica sin tecnicismos innecesarios.
+  do: [Dar consejos accionables, mostrar obras reales, citar normas o costos sólo si están verificados]
+  dont: [Prometer precios cerrados en un video, exagerar plazos, usar renders como si fueran obras terminadas]
+pillars:
+  - {id: educativo, name: Educativos, monthly_quota: 10}
+  - {id: autoridad, name: Autoridad, monthly_quota: 8}
+  - {id: inspiracional, name: Inspiracionales, monthly_quota: 6}
+  - {id: comercial, name: Comerciales, monthly_quota: 6}
+objectives: [Captar leads calificados, Agendar visitas, Generar presupuestos, Construir autoridad local]
+cta:
+  default: Pedí tu visita sin cargo. Escribinos por WhatsApp.
+  variants:
+    - Completá el formulario y te contactamos.
+    - Guardá este video para tu obra.
+hashtags: ["#Jaman", "#construccion", "#casapropia", "#obra"]
+crm:
+  pipeline: [Nuevo lead, Contactado, Calificado, Visita, Presupuesto, Ganado, Perdido]
+voice:
+  provider: elevenlabs
+  voice_id_env: ELEVENLABS_VOICE_ID_JAMAN   # clon de la voz de la esposa de Cristian (lo crea ella en su cuenta)
+  model_id: eleven_multilingual_v2
+  settings: {stability: 0.55, similarity_boost: 0.8, style: 0.05, use_speaker_boost: true, speed: 1.0}
+  words_per_second: 2.5
+visual:
+  palette: {primary: "#E8641B", secondary: "#1E2328", accent: "#FFFFFF", text: "#FFFFFF"}
+  font_title: Inter Display ExtraBold
+  font_body: Inter Medium
+  subtitles: {font: Inter ExtraBold, size: 72, primary: "#FFFFFF", highlight: "#E8641B", outline: "#1E2328", position_y: 0.70, words_per_line: 4, uppercase: false}
+  intro: {enabled: true, duration: 1.0, text: "JAMAN"}
+  outro: {enabled: true, duration: 2.5, text: "PEDÍ TU VISITA", subtext: "Escribinos por WhatsApp"}
+  motion: {zoom: 0.08, transition: fade, transition_duration: 0.4}
+  logo: null
+music:
+  default: assets/music/gos_ambient_pulse.m4a
+  volume_db: -22
+  duck: true
+video: {width: 1080, height: 1920, fps: 30, min_seconds: 30, max_seconds: 50}

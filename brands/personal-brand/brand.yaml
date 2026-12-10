@@ -1,0 +1,42 @@
+slug: personal-brand
+name: Cristian Maldonado
+type: personal
+description: Posicionamiento de Cristian como especialista en Growth Marketing, IA aplicada al marketing, Content Systems y automatización comercial.
+audience:
+  primary: Dueños de pymes, directores comerciales y marketers que quieren más oportunidades comerciales con sistemas y IA.
+  pains: [Contenido inconstante, leads que no se siguen, no saber qué funciona, depender de una sola persona]
+  desires: [Sistemas que funcionen solos, métricas claras, más ventas con el mismo equipo]
+tone:
+  voice: Experto, directo, didáctico, en primera persona. Rioplatense (vos).
+  do: [Mostrar procesos reales y resultados verificables, explicar el porqué, compartir aprendizajes]
+  dont: [Prometer resultados garantizados, hype de IA sin caso concreto]
+pillars:
+  - {id: growth, name: Growth Marketing, weight: 0.30}
+  - {id: ia, name: IA aplicada al marketing, weight: 0.25}
+  - {id: sistemas, name: Content Systems y automatización, weight: 0.25}
+  - {id: casos, name: Casos y detrás de escena, weight: 0.20}
+objectives: [Autoridad, Generar conversaciones comerciales, Atraer clientes para el GOS]
+cta:
+  default: Si querés este sistema en tu empresa, escribime "SISTEMA" por DM.
+  variants: [Seguime para ver cómo lo construyo., Guardalo para aplicarlo después.]
+hashtags: ["#growthmarketing", "#IA", "#automatizacion", "#marketing"]
+voice:
+  provider: elevenlabs
+  voice_id_env: ELEVENLABS_VOICE_ID
+  model_id: eleven_multilingual_v2
+  settings: {stability: 0.5, similarity_boost: 0.85, style: 0.1, use_speaker_boost: true, speed: 1.0}
+  words_per_second: 2.6
+visual:
+  palette: {primary: "#7C5CFF", secondary: "#0E0E12", accent: "#00E0B8", text: "#FFFFFF"}
+  font_title: Inter Display Bold
+  font_body: Inter Medium
+  subtitles: {font: Inter Bold, size: 74, primary: "#FFFFFF", highlight: "#00E0B8", outline: "#0E0E12", position_y: 0.70, words_per_line: 3, uppercase: false}
+  intro: {enabled: false, duration: 0, text: ""}
+  outro: {enabled: true, duration: 2.0, text: "CRISTIAN MALDONADO", subtext: "Growth Systems"}
+  motion: {zoom: 0.10, transition: fade, transition_duration: 0.3}
+  logo: null
+music:
+  default: assets/music/gos_ambient_pulse.m4a
+  volume_db: -22
+  duck: true
+video: {width: 1080, height: 1920, fps: 30, min_seconds: 30, max_seconds: 50}

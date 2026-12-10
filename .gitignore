@@ -1,0 +1,9 @@
+.env
+__pycache__/
+*.pyc
+.cache/
+output/
+data/voice_usage.csv
+content/*/audio/
+content/*/build/
+content/*/render/

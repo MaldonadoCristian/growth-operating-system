@@ -1,0 +1,187 @@
+"""CLI `python -m gos`: cada comando es una etapa idempotente del pipeline."""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+from gos import config
+from gos.brands import BrandError, list_brands, load_brand
+
+
+def _print(obj) -> None:
+    print(json.dumps(obj, indent=2, ensure_ascii=False) if not isinstance(obj, str) else obj)
+
+
+def cmd_new(a):
+    from gos.state import Item
+    load_brand(a.brand)
+    item = Item.create(a.brand, a.topic, a.pillar, a.notes or "", force=a.force)
+    _print({"id": item.id, "state": item.state, "next": f"python -m gos script {item.id} --prompt"})
+
+
+def cmd_script(a):
+    from gos import script as s
+    from gos.state import Item
+    item = Item(a.id)
+    if a.prompt:
+        _print(s.build_prompt(item))
+        return
+    report = s.register_draft(item)
+    _print(report)
+    if report["ok"]:
+        print(f"\nGuion listo para revisar: {item.path('script.md')}\n"
+              f"Aprobá con: python -m gos approve {item.id} --by <tu nombre>")
+    else:
+        sys.exit(2)
+
+
+def cmd_approve(a):
+    from gos import script as s
+    from gos.state import Item
+    item = Item(a.id)
+    if a.reject:
+        s.reject(item, a.by, a.reject)
+        _print({"id": item.id, "state": item.state})
+    else:
+        h = s.approve(item, a.by)
+        _print({"id": item.id, "state": item.state, "approved_hash": h[:12]})
+
+
+def cmd_voice(a):
+    from gos.state import Item
+    from gos.voice.engine import generate
+    _print(generate(Item(a.id), a.provider, dry_run=a.dry_run))
+
+
+def cmd_assets(a):
+    from gos.state import Item
+    from gos.video.assets import prepare
+    _print(prepare(Item(a.id)))
+
+
+def cmd_render(a):
+    from gos.state import Item
+    from gos.video.render import render
+    _print(render(Item(a.id)))
+
+
+def cmd_qa(a):
+    from gos.qa import run_qa
+    from gos.state import Item
+    r = run_qa(Item(a.id))
+    _print({k: r[k] for k in ("passed", "publishable", "duration", "loudness")})
+    _print([c for c in r["checks"] if not c["ok"]])
+    if not r["passed"]:
+        sys.exit(3)
+
+
+def cmd_copy(a):
+    from gos.copywriter import build_caption
+    from gos.state import Item
+    _print(build_caption(Item(a.id)))
+
+
+def cmd_produce(a):
+    """Desde un guion aprobado: voz > assets > render > QA > caption."""
+    from gos.copywriter import build_caption
+    from gos.qa import run_qa
+    from gos.state import Item
+    from gos.video.assets import prepare
+    from gos.video.render import render
+    from gos.voice.engine import generate
+    item = Item(a.id)
+    _print({"voice": generate(item, a.provider)})
+    _print({"assets": prepare(Item(a.id))})
+    _print({"render": render(Item(a.id))})
+    r = run_qa(Item(a.id))
+    _print({"qa": {k: r[k] for k in ("passed", "publishable", "duration")}})
+    if r["passed"]:
+        build_caption(Item(a.id))
+    _print({"state": Item(a.id).state})
+
+
+def cmd_status(a):
+    from gos.state import Item, list_items
+    if a.id:
+        _print(Item(a.id).data)
+        return
+    for d in list_items(a.brand):
+        print(f"{d['state']:<17} {d['id']}")
+
+
+def cmd_usage(a):
+    from gos.voice.engine import month_usage
+    out = {"month_used_chars": month_usage("elevenlabs"),
+           "month_limit": config.env_int("ELEVENLABS_MONTHLY_CHAR_LIMIT", 25000)}
+    if a.remote:
+        from gos.voice.providers import ElevenLabsProvider
+        out["elevenlabs_subscription"] = ElevenLabsProvider().subscription()
+    _print(out)
+
+
+def cmd_brands(a):
+    for slug in list_brands():
+        b = load_brand(slug)
+        print(f"{slug:<16} {b['name']:<22} pilares: {', '.join(p['id'] for p in b['pillars'])}")
+
+
+def build_parser() -> argparse.ArgumentParser:
+    p = argparse.ArgumentParser(prog="gos", description="Growth Operating System · Content Factory")
+    sub = p.add_subparsers(dest="cmd", required=True)
+    n = sub.add_parser("new", help="crear pieza desde un tema")
+    n.add_argument("--brand", required=True)
+    n.add_argument("--topic", required=True)
+    n.add_argument("--pillar")
+    n.add_argument("--notes")
+    n.add_argument("--force", action="store_true", help="permitir tema repetido")
+    n.set_defaults(fn=cmd_new)
+    s = sub.add_parser("script", help="--prompt para Claude Code; sin flags valida script.json")
+    s.add_argument("id")
+    s.add_argument("--prompt", action="store_true")
+    s.add_argument("--check", action="store_true")
+    s.set_defaults(fn=cmd_script)
+    ap = sub.add_parser("approve", help="aprobación humana del guion")
+    ap.add_argument("id")
+    ap.add_argument("--by", required=True)
+    ap.add_argument("--reject", metavar="MOTIVO")
+    ap.set_defaults(fn=cmd_approve)
+    v = sub.add_parser("voice", help="generar narración (requiere guion aprobado)")
+    v.add_argument("id")
+    v.add_argument("--provider", choices=["offline", "elevenlabs"])
+    v.add_argument("--dry-run", action="store_true", help="sólo estima consumo y verifica topes")
+    v.set_defaults(fn=cmd_voice)
+    for name, fn, hlp in (("assets", cmd_assets, "preparar visuales y licencias"),
+                          ("render", cmd_render, "renderizar MP4 9:16"), ("qa", cmd_qa, "control de calidad"),
+                          ("copy", cmd_copy, "caption final")):
+        x = sub.add_parser(name, help=hlp)
+        x.add_argument("id")
+        x.set_defaults(fn=fn)
+    pr = sub.add_parser("produce", help="voz > assets > render > QA > caption")
+    pr.add_argument("id")
+    pr.add_argument("--provider", choices=["offline", "elevenlabs"])
+    pr.set_defaults(fn=cmd_produce)
+    st = sub.add_parser("status", help="estado de una pieza o listado")
+    st.add_argument("id", nargs="?")
+    st.add_argument("--brand")
+    st.set_defaults(fn=cmd_status)
+    u = sub.add_parser("usage", help="consumo de voz del mes")
+    u.add_argument("--remote", action="store_true", help="consultar la suscripción en ElevenLabs")
+    u.set_defaults(fn=cmd_usage)
+    b = sub.add_parser("brands", help="listar marcas")
+    b.set_defaults(fn=cmd_brands)
+    return p
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        args.fn(args)
+    except (BrandError, Exception) as exc:  # noqa: BLE001 - mensajes claros en la CLI
+        from gos.state import StateError
+        from gos.voice.providers import VoiceError
+        if isinstance(exc, (BrandError, StateError, VoiceError)):
+            print(f"ERROR: {exc}", file=sys.stderr)
+            return 1
+        raise
+    return 0
