@@ -2,8 +2,9 @@
 __pycache__/
 *.pyc
 .cache/
+.pytest_cache/
 output/
 data/voice_usage.csv
 content/*/audio/
 content/*/build/
-content/*/render/
+brands/*/assets/stock/

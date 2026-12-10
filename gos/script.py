@@ -16,7 +16,9 @@ FACTUAL_PILLARS = {"historias", "educacion", "educativo", "autoridad", "growth",
 
 class Visual(BaseModel):
     kind: Literal["image", "text_card"] = "text_card"
-    query: str = ""                       # qué buscar si kind=image
+    proposal: str = ""                    # propuesta visual de la escena (qué se ve y por qué)
+    query: str = ""                       # qué buscar si kind=image (en inglés rinde más en bancos)
+    images: int = Field(default=1, ge=1, le=4)   # cuántas imágenes alternar en la escena
     asset: Optional[str] = None           # ruta relativa a la marca o al repo
     on_screen: str = ""                   # texto grande en pantalla (opcional)
 
@@ -37,7 +39,8 @@ class Script(BaseModel):
     content_id: str
     title: str
     pillar: str
-    hook: str                             # primera frase, debe coincidir con el inicio de la escena 1
+    hook: str                             # hook elegido: debe coincidir con el inicio de la escena 1
+    hooks: list[str] = []                 # hooks alternativos (incluye el elegido)
     scenes: list[Scene] = Field(min_length=3, max_length=12)
     cta: str
     caption: str
@@ -93,6 +96,14 @@ def check(item: Item) -> dict[str, Any]:
         errors.append(f"Pilar '{script.pillar}' no existe en {brand['slug']}: {pillar_ids(brand)}")
     if not script.scenes[0].text.strip().startswith(script.hook.strip()[:20]):
         warnings.append("El hook no coincide con el inicio de la primera escena.")
+    rules = brand.get("script_rules", {})
+    n_hooks = int(rules.get("alt_hooks", 0))
+    if n_hooks and len(script.hooks) < n_hooks:
+        errors.append(f"La marca pide {n_hooks} hooks alternativos en 'hooks' (hay {len(script.hooks)}).")
+    if rules.get("visual_proposal_required"):
+        missing = [s.id for s in script.scenes if not s.visual.proposal.strip()]
+        if missing:
+            errors.append(f"Faltan propuestas visuales ('visual.proposal') en las escenas {missing}.")
     seconds = estimate_seconds(script, brand)
     vmin, vmax = brand["video"]["min_seconds"], brand["video"]["max_seconds"]
     if not vmin <= seconds <= vmax:
@@ -102,6 +113,8 @@ def check(item: Item) -> dict[str, Any]:
     for s in script.scenes:
         if s.visual.kind == "image" and not (s.visual.asset or s.visual.query):
             errors.append(f"Escena {s.id}: imagen sin 'asset' ni 'query'.")
+    if len(set(s.text.strip() for s in script.scenes)) < len(script.scenes):
+        errors.append("Hay escenas con texto repetido.")
     if len(script.caption) > 2200:
         errors.append("El caption supera 2.200 caracteres (límite de Instagram).")
     chars = len(narration_text(script))
@@ -114,10 +127,15 @@ def write_markdown(item: Item, script: Script, report: dict[str, Any]) -> None:
              f"- Pieza: `{item.id}` · Marca: {item.brand} · Pilar: {script.pillar}",
              f"- Duración estimada: {report['estimated_seconds']} s · {report['words']} palabras · "
              f"{report['characters']} caracteres de voz", ""]
+    if script.hooks:
+        lines += ["## Hooks alternativos", ""] + [f"{i}. {h}{'  ← elegido' if h == script.hook else ''}"
+                                                  for i, h in enumerate(script.hooks, 1)] + ["", "## Guion", ""]
     for s in script.scenes:
         vis = s.visual
         visual = vis.on_screen or vis.query or vis.asset or ""
         lines += [f"**Escena {s.id}** ({vis.kind}{': ' + visual if visual else ''})", "", f"> {s.text}", ""]
+        if vis.proposal:
+            lines += [f"_Visual:_ {vis.proposal}", ""]
     lines += [f"**CTA:** {script.cta}", "", "## Caption", "", script.caption, "", " ".join(script.hashtags), ""]
     if script.sources:
         lines += ["## Fuentes", ""] + [f"- [{s.title}]({s.url}){' · ' + s.claim if s.claim else ''}"
@@ -192,7 +210,9 @@ PROMPT = """Sos el guionista de {name}. Escribí el guion de un Reel documental/
 ## Reglas
 - Español rioplatense (vos), frases cortas para leer en voz alta, sin emojis ni siglas raras en la narración.
 - Entre {wmin} y {wmax} palabras narradas en total (escenas + CTA), para durar {vmin}-{vmax} s con intro y cierre.
-- 5 a 8 escenas. La escena 1 abre con el hook (pregunta, dato sorprendente o conflicto) en menos de 3 s.
+- 5 a 10 escenas. La escena 1 abre con el hook (dato sorprendente, contraste o conflicto) en menos de 3 s.
+- `hooks`: los hooks alternativos que pida la marca (script_rules.alt_hooks), incluido el elegido en `hook`.
+- Cada escena con `visual.proposal`: qué se ve (persona, marca, prenda, lugar, época) y por qué.
 - Cada dato verificable debe tener fuente real en `sources` (título, URL, qué respalda). Si no podés verificarlo, no lo digas.
 - Visuales: `text_card` con `on_screen` (2 a 5 palabras) o `image` con `query` descriptiva. Nunca presentes una imagen generada como foto histórica real.
 - Cerrá con el CTA de la marca. Caption: 2 a 4 líneas + pregunta para comentarios.
@@ -205,8 +225,11 @@ Después corré: python -m gos script {content_id} --check
 
 EXAMPLE = {
     "content_id": "<id>", "title": "...", "pillar": "<pilar>", "hook": "<primera frase>",
-    "scenes": [{"id": 1, "text": "<narración>", "visual": {"kind": "text_card", "on_screen": "..."}},
-               {"id": 2, "text": "...", "visual": {"kind": "image", "query": "...", "asset": None}}],
+    "hooks": ["<hook elegido>", "<alternativo 1>", "<alternativo 2>"],
+    "scenes": [{"id": 1, "text": "<narración>", "visual": {"kind": "text_card", "on_screen": "...",
+                                                              "proposal": "..."}},
+               {"id": 2, "text": "...", "visual": {"kind": "image", "query": "...", "images": 2,
+                                                   "on_screen": "...", "proposal": "..."}}],
     "cta": "<cta>", "caption": "...", "hashtags": ["#..."],
     "sources": [{"title": "...", "url": "https://...", "claim": "..."}],
 }
@@ -214,7 +237,8 @@ EXAMPLE = {
 
 def build_prompt(item: Item) -> str:
     brand = load_brand(item.brand)
-    public = {k: v for k, v in brand.items() if k in ("name", "audience", "tone", "pillars", "cta", "hashtags")}
+    public = {k: v for k, v in brand.items() if k in ("name", "premise", "market", "audience", "tone", "script_rules",
+                                                      "objectives", "north_star", "pillars", "cta", "hashtags")}
     wps = brand["voice"].get("words_per_second", 2.6)
     vis = brand["visual"]
     extra = (vis["intro"]["duration"] if vis["intro"]["enabled"] else 0) + (

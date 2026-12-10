@@ -56,7 +56,7 @@ def generate(item: Item, provider_name: str | None = None, dry_run: bool = False
             "cache_hit": cached_mp3.exists() and cached_meta.exists()}
 
     if provider.billable and not info["cache_hit"]:
-        per_item = config.env_int("ELEVENLABS_MAX_CHARS_PER_ITEM", 1200)
+        per_item = config.env_int("ELEVENLABS_MAX_CHARS_PER_ITEM", int(brand["voice"].get("max_chars_per_item", 1200)))
         monthly = config.env_int("ELEVENLABS_MONTHLY_CHAR_LIMIT", 25000)
         used = month_usage(provider.name, month)
         info.update(month_used=used, month_limit=monthly)
@@ -96,3 +96,41 @@ def generate(item: Item, provider_name: str | None = None, dry_run: bool = False
         item.save()
     info["billed_chars"] = billed
     return info
+
+
+def import_audio(item: Item, mp3_path: str, billed: int | None = None) -> dict[str, Any]:
+    """Importa una narración generada con el conector de ElevenLabs (u otra vía) para el guion aprobado.
+
+    Mismas guardias que generate(): exige aprobación vigente y registra el consumo en el ledger.
+    Los tiempos por palabra se estiman anclando cada frase a los silencios reales del audio.
+    """
+    import shutil
+
+    from gos.video.ffmpeg import probe_duration
+    from gos.voice.alignment import anchored_word_timings, detect_pauses
+
+    item.require_at_least("SCRIPT_APPROVED")
+    script = assert_approved(item)
+    src = Path(mp3_path)
+    if not src.exists():
+        raise VoiceError(f"No existe {src}")
+    text = narration_text(script)
+    out_dir = item.path("audio")
+    out_dir.mkdir(exist_ok=True)
+    dest = out_dir / "narration.mp3"
+    shutil.copyfile(src, dest)
+    duration = probe_duration(dest)
+    words = anchored_word_timings(text, duration, detect_pauses(dest))
+    (out_dir / "words.json").write_text(json.dumps(words, indent=1, ensure_ascii=False), encoding="utf-8")
+    month = datetime.now(timezone.utc).strftime("%Y-%m")
+    billed = len(text) if billed is None else billed
+    record({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "month": month, "content_id": item.id,
+            "provider": "elevenlabs", "model": "import", "chars": len(text), "billed_chars": billed, "cache_hit": 0})
+    item.data["voice"] = {"provider": "elevenlabs-import", "approved_hash": item.data["approval"]["hash"],
+                          "timing_source": "anchored", "chars": len(text), "billed_chars": billed,
+                          "publishable": True, "duration": round(duration, 2)}
+    if item.state != "VOICED":
+        item.transition("VOICED", note="narración importada (ElevenLabs)")
+    else:
+        item.save()
+    return {"duration": round(duration, 2), "words": len(words), "billed_chars": billed}

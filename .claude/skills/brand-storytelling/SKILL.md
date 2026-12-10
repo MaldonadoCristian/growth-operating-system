@@ -1,11 +1,23 @@
 ---
 name: brand-storytelling
-description: Escribe guiones documentales/editoriales de 30 a 50 segundos para Reels narrados con voz en off, en español rioplatense, con datos verificados y fuentes. Usar al redactar o corregir content/<id>/script.json o cuando pidan ideas, hooks o guiones para BlueMoney, Jaman o la marca personal.
+description: Escribe guiones documentales/editoriales de 30 a 75 segundos para Reels narrados con voz en off, en español rioplatense, con datos verificados y fuentes. Usar al redactar o corregir content/<id>/script.json o cuando pidan ideas, hooks o guiones para BlueMoney, Jaman o la marca personal.
 ---
 
 # Brand Storytelling
 
-## Estructura (5 a 8 escenas, 80 a 110 palabras narradas)
+## Antes de escribir (investigación)
+- Investigar el tema, buscar fuentes primarias, contrastar fechas, guardar las URLs.
+- Diferenciar hechos de interpretaciones. No inventar citas ni testimonios.
+- No reutilizar guiones anteriores: revisá `python -m gos status --brand <slug>`.
+
+## Bluemoney Culture (ver `script_rules` en brands/bluemoney/brand.yaml)
+- Premisa: "La cultura detrás de lo que vestimos". Tono documental, intrigante, seguro, cinematográfico.
+- Cada guion: 3 hooks alternativos (`hooks`), intro que atrapa, progresión narrativa, datos verificables,
+  giro o dato sorprendente, conexión emocional/cultural, llamada a la interacción genuina y
+  `visual.proposal` en cada escena.
+- Evitar: intros largas, frases genéricas, repeticiones, preguntas vacías, hooks engañosos, lenguaje robótico.
+
+## Estructura (5 a 10 escenas; 80 a 110 palabras para 45 s, hasta ~210 para 75 s)
 1. **Hook (0-3 s)**: conflicto, contraste o dato sorprendente. Ej.: "El fundador de The North Face terminó su vida protegiendo la Patagonia."
 2. **Contexto**: quién, cuándo, dónde. Un dato por escena.
 3. **Giro**: lo que nadie sabe o lo que cambió todo.

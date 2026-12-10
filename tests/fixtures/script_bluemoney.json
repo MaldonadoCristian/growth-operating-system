@@ -9,7 +9,8 @@
       "text": "El fundador de The North Face terminó su vida protegiendo la Patagonia.",
       "visual": {
         "kind": "text_card",
-        "on_screen": "The North Face"
+        "on_screen": "The North Face",
+        "proposal": "Placa tipográfica: The North Face"
       }
     },
     {
@@ -17,7 +18,8 @@
       "text": "En los sesenta, Douglas Tompkins arrancó en San Francisco vendiendo equipo para escalar y acampar.",
       "visual": {
         "kind": "text_card",
-        "on_screen": "San Francisco, 1964"
+        "on_screen": "San Francisco, 1964",
+        "proposal": "Placa tipográfica: San Francisco, 1964"
       }
     },
     {
@@ -25,7 +27,8 @@
       "text": "Así nació The North Face, una marca pensada para la montaña de verdad.",
       "visual": {
         "kind": "text_card",
-        "on_screen": "Hecha para la montaña"
+        "on_screen": "Hecha para la montaña",
+        "proposal": "Placa tipográfica: Hecha para la montaña"
       }
     },
     {
@@ -33,7 +36,8 @@
       "text": "Después cofundó Esprit, otra marca gigante. Pero un día vendió su parte y dejó la moda.",
       "visual": {
         "kind": "text_card",
-        "on_screen": "De Esprit al sur"
+        "on_screen": "De Esprit al sur",
+        "proposal": "Placa tipográfica: De Esprit al sur"
       }
     },
     {
@@ -41,7 +45,8 @@
       "text": "Se fue al sur de Chile y empezó a comprar tierras. No para explotarlas: para cuidarlas.",
       "visual": {
         "kind": "image",
-        "query": "paisaje patagónico, bosque y lago, foto con licencia comercial"
+        "query": "paisaje patagónico, bosque y lago, foto con licencia comercial",
+        "proposal": "Placa tipográfica: paisaje patagónico, bosque y lago, foto con licencia comercial"
       }
     },
     {
@@ -49,7 +54,8 @@
       "text": "Su fundación donó las tierras que dieron origen al Parque Nacional Iberá, en Corrientes.",
       "visual": {
         "kind": "text_card",
-        "on_screen": "Iberá, Corrientes"
+        "on_screen": "Iberá, Corrientes",
+        "proposal": "Placa tipográfica: Iberá, Corrientes"
       }
     },
     {
@@ -57,11 +63,12 @@
       "text": "La próxima vez que veas ese logo, acordate: hay una historia que va más allá de una campera.",
       "visual": {
         "kind": "text_card",
-        "on_screen": "Más que una campera"
+        "on_screen": "Más que una campera",
+        "proposal": "Placa tipográfica: Más que una campera"
       }
     }
   ],
-  "cta": "Sumate al grupo de WhatsApp de BlueMoney. Link en la bio.",
+  "cta": "Bluemoney Culture. La cultura detrás de lo que vestimos.",
   "caption": "Douglas Tompkins fundó The North Face, cofundó Esprit… y terminó donando tierras para crear parques nacionales en Chile y Argentina.\n\n¿Sabías esta historia? ¿Qué marca querés que contemos después?",
   "hashtags": [
     "#TheNorthFace",
@@ -79,5 +86,10 @@
       "url": "https://en.wikipedia.org/wiki/Douglas_Tompkins",
       "claim": "The Conservation Land Trust donó ~150.000 ha; en 2018 se creó el Parque Nacional Iberá"
     }
+  ],
+  "hooks": [
+    "El fundador de The North Face terminó su vida protegiendo la Patagonia.",
+    "Una de las marcas outdoor más famosas del mundo terminó financiando parques nacionales.",
+    "¿Qué tiene que ver una campera de montaña con un parque en Corrientes?"
   ]
 }

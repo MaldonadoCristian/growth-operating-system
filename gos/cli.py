@@ -51,7 +51,17 @@ def cmd_approve(a):
 def cmd_voice(a):
     from gos.state import Item
     from gos.voice.engine import generate
+    if a.import_audio:
+        from gos.voice.engine import import_audio
+        _print(import_audio(Item(a.id), a.import_audio, a.billed))
+        return
     _print(generate(Item(a.id), a.provider, dry_run=a.dry_run))
+
+
+def cmd_images(a):
+    from gos.images.select import auto_select
+    from gos.state import Item
+    _print(auto_select(Item(a.id), a.scene, overwrite=a.overwrite))
 
 
 def cmd_assets(a):
@@ -150,6 +160,8 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("id")
     v.add_argument("--provider", choices=["offline", "elevenlabs"])
     v.add_argument("--dry-run", action="store_true", help="sólo estima consumo y verifica topes")
+    v.add_argument("--import-audio", metavar="MP3", help="importar una narración generada fuera (conector ElevenLabs)")
+    v.add_argument("--billed", type=int, default=None, help="créditos cobrados por esa narración")
     v.set_defaults(fn=cmd_voice)
     for name, fn, hlp in (("assets", cmd_assets, "preparar visuales y licencias"),
                           ("render", cmd_render, "renderizar MP4 9:16"), ("qa", cmd_qa, "control de calidad"),
@@ -157,6 +169,11 @@ def build_parser() -> argparse.ArgumentParser:
         x = sub.add_parser(name, help=hlp)
         x.add_argument("id")
         x.set_defaults(fn=fn)
+    im = sub.add_parser("images", help="buscar y elegir imágenes con licencia para las escenas 'image'")
+    im.add_argument("id")
+    im.add_argument("--scene", type=int, action="append")
+    im.add_argument("--overwrite", action="store_true")
+    im.set_defaults(fn=cmd_images)
     pr = sub.add_parser("produce", help="voz > assets > render > QA > caption")
     pr.add_argument("id")
     pr.add_argument("--provider", choices=["offline", "elevenlabs"])

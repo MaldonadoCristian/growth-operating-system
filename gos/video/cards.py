@@ -75,3 +75,33 @@ def cover_image(src: Path, out: Path, width: int = 1080, height: int = 1920) -> 
     left, top = (img.width - W) // 2, (img.height - H) // 2
     img.crop((left, top, left + W, top + H)).save(out, quality=92)
     return out
+
+
+def image_card(src: Path, out: Path, text: str, visual: dict, width: int = 1080, height: int = 1920,
+               credit: str = "") -> Path:
+    """Foto a 9:16 con degradado oscuro arriba/abajo, título de escena y crédito pequeño."""
+    W, H = width * 2, height * 2
+    img = Image.open(src).convert("RGB")
+    scale = max(W / img.width, H / img.height)
+    img = img.resize((int(img.width * scale + 1), int(img.height * scale + 1)), Image.LANCZOS)
+    left, top = (img.width - W) // 2, (img.height - H) // 3     # sesgo hacia arriba: caras suelen estar arriba
+    img = img.crop((left, top, left + W, top + H))
+    shade = Image.new("L", (1, 256))
+    for y in range(256):     # oscuro arriba (título) y abajo (subtítulos), claro al centro
+        t = y / 255
+        shade.putpixel((0, y), int(255 * (0.78 * max(0, 1 - t / 0.42) ** 1.4 + 0.70 * max(0, (t - 0.55) / 0.45) ** 1.2)))
+    mask = shade.resize((W, H))
+    img = Image.composite(Image.new("RGB", (W, H), _rgb(visual["palette"]["secondary"])), img, mask)
+    d = ImageDraw.Draw(img)
+    if text:
+        top_y = int(H * 0.12)
+        d.rectangle([W * 0.08, top_y, W * 0.08 + 200, top_y + 20], fill=_rgb(visual["palette"]["accent"]))
+        font, wrapped, _ = _fit(d, text.upper(), visual["font_title"], int(W * 0.84), 190, max_h=int(H * 0.2))
+        d.multiline_text((W * 0.08, top_y + 50), wrapped, font=font, fill=_rgb(visual["palette"]["text"]),
+                         spacing=int(font.size * 0.1))
+    if credit:
+        f = ImageFont.truetype(font_path("Inter"), 34)
+        d.text((W * 0.04, H * 0.975), credit[:150], font=f, fill=(210, 210, 210))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    img.save(out, quality=92)
+    return out

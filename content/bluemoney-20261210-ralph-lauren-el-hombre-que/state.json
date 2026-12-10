@@ -1,0 +1,31 @@
+{
+  "id": "bluemoney-20261210-ralph-lauren-el-hombre-que",
+  "brand": "bluemoney",
+  "topic": "Ralph Lauren: el hombre que convirtió la ropa en un estilo de vida",
+  "pillar": "historias",
+  "notes": "",
+  "topic_key": "ece2f3918b4ad79d",
+  "state": "SCRIPT_DRAFT",
+  "created_at": "2026-12-10T20:22:48+00:00",
+  "history": [
+    {
+      "at": "2026-12-10T20:22:48+00:00",
+      "state": "BRIEF",
+      "by": "system",
+      "note": "creado"
+    },
+    {
+      "at": "2026-12-10T20:23:08+00:00",
+      "state": "SCRIPT_DRAFT",
+      "by": "system",
+      "note": "guion validado, esperando aprobación humana"
+    }
+  ],
+  "artifacts": {},
+  "script": {
+    "hash": "5192d2ac1f00ef44ea1f9dfdbd8a88b52ce52bc539903f4311a8cdf317477fa1",
+    "estimated_seconds": 75.0,
+    "words": 211,
+    "characters": 1305
+  }
+}

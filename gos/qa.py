@@ -46,9 +46,9 @@ def run_qa(item: Item) -> dict[str, Any]:
     add("guion_aprobado", item.data.get("voice", {}).get("approved_hash") == item.data["approval"]["hash"],
         f"aprobado por {item.data['approval']['by']}")
     manifest = json.loads(item.path("assets_manifest.json").read_text(encoding="utf-8"))
-    missing = [m["scene"] for m in manifest if m.get("missing_license")]
+    missing = sorted({m["scene"] for m in manifest if m.get("missing_license")})
     add("licencias", not missing, f"escenas sin licencia: {missing}" if missing else "todas registradas")
-    ph = [m["scene"] for m in manifest if m["placeholder"]]
+    ph = sorted({m["scene"] for m in manifest if m["placeholder"]})
     add("sin_placeholders", not ph, f"escenas con imagen pendiente: {ph}" if ph else "ok", level="warn")
     ai = [m["scene"] for m in manifest if m.get("ai_generated")]
     add("ia_declarada", True, f"escenas con imágenes IA (no presentar como foto real): {ai}" if ai else "ninguna",

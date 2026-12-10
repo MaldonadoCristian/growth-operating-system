@@ -16,9 +16,10 @@ Pipeline por estados. Cada comando es idempotente y exige el estado anterior:
    - Marcas: `python -m gos brands`. Leé `brands/<slug>/brand.yaml` antes de escribir.
 2. **Guion**: `python -m gos script <id> --prompt` imprime el encargo. Aplicá la skill `brand-storytelling`, escribí `content/<id>/script.json` y validá con `python -m gos script <id>`. Corregí hasta `"ok": true`.
 3. **Aprobación**: mostrale a la persona `content/<id>/script.md` y **esperá**. Nunca corras `approve` por tu cuenta ni con `--by claude`. La persona aprueba con `python -m gos approve <id> --by <nombre>` (o rechaza con `--reject "motivo"`).
-4. **Producción** (sólo con guion aprobado): `python -m gos produce <id>` = voz → assets → render → QA → caption. Para voz real: `--provider elevenlabs` (ver skill `voice-production`). Antes, `python -m gos voice <id> --provider elevenlabs --dry-run`.
-5. **QA**: leé `content/<id>/qa_report.md` (skill `quality-assurance`). `publishable: false` significa que no se publica.
-6. **Entrega**: `output/<id>.mp4` + `content/<id>/caption.txt` para revisión humana. **No publicar** sin aprobación explícita.
+4. **Imágenes**: `python -m gos images <id>` busca fotos CC (Wikimedia/Openverse), las descarga y registra licencia y crédito. Revisá que cada foto sea de lo que se nombra.
+5. **Producción** (sólo con guion aprobado): `python -m gos produce <id>` = voz → assets → render → QA → caption. Para voz real: `--provider elevenlabs` (ver skill `voice-production`). Antes, `python -m gos voice <id> --provider elevenlabs --dry-run`.
+6. **QA**: leé `content/<id>/qa_report.md` (skill `quality-assurance`). `publishable: false` significa que no se publica.
+7. **Entrega**: `output/<id>.mp4` + `content/<id>/caption.txt` para revisión humana. **No publicar** sin aprobación explícita.
 
 ## Reglas
 - Editar un guion aprobado revoca la aprobación (el hash cambia): hay que volver a aprobar.

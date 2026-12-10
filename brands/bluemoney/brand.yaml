@@ -1,45 +1,95 @@
 slug: bluemoney
-name: BlueMoney
+name: Bluemoney Culture
+instagram: "@bluemoney.ind"
 type: own_business            # own_business | client | personal
-description: Ropa seleccionada y prendas de marca. Comunidad en Instagram, WhatsApp y el equipo BlueMoney FC.
+description: >-
+  Medio digital dedicado a la cultura de la indumentaria: moda, streetwear, vintage, ropa deportiva y
+  evolución de las marcas. Negocio de ropa seleccionada con comunidad en Instagram, WhatsApp y BlueMoney FC.
+premise: "La cultura detrás de lo que vestimos."
+market: Argentina y Latinoamérica
 audience:
-  primary: Jóvenes de 18 a 35 años, urbanos, interesados en streetwear, marcas y ropa seleccionada a buen precio.
+  primary: Personas interesadas en streetwear, moda urbana, marcas históricas, ropa vintage y deportiva.
+  interests:
+    - Streetwear y moda urbana
+    - Marcas históricas
+    - Ropa vintage y deportiva
+    - Cultura del fútbol, hip-hop y skate
+    - Historia de la indumentaria
+    - Ropa de segunda mano y ropa de calidad
   pains: [Ropa de marca cara, miedo a comprar fardos sin saber, no saber identificar prendas originales]
   desires: [Vestir distinto, conocer la historia detrás de las marcas, pertenecer a una comunidad]
 tone:
-  voice: Cercano, urbano, con conocimiento. Rioplatense (vos). Seguro pero sin soberbia.
-  do: [Contar historias concretas con datos verificables, usar lenguaje de barrio sin exagerar, cerrar invitando a la comunidad]
-  dont: [Prometer originalidad sin verificar, inventar datos históricos, sonar a publicidad tradicional]
+  voice: Documental, intrigante, seguro y cinematográfico. Argentino en su manera de hablar (vos).
+  personality:
+    - Inteligente, pero no académico
+    - Cercano, pero no informal en exceso
+    - Curioso, provocador y entretenido
+    - Con conocimiento real de indumentaria
+    - Sin exageraciones artificiales
+  do:
+    - Contar historias con progresión narrativa y datos verificables
+    - Diferenciar hechos de interpretaciones
+    - Cerrar con una conexión emocional o cultural
+  dont:
+    - Introducciones largas
+    - Frases genéricas
+    - Repeticiones
+    - Datos inventados
+    - Preguntas vacías para conseguir comentarios
+    - Lenguaje robótico
+    - Hooks engañosos
+    - Reutilizar guiones anteriores
+script_rules:
+  alt_hooks: 3                 # cada guion trae 3 hooks alternativos
+  visual_proposal_required: true
+  structure:
+    - Hook que atrape de inmediato
+    - Historia con progresión narrativa
+    - Datos verificables (con fuente)
+    - Giro, dato sorprendente o conclusión
+    - Conexión emocional o cultural
+    - Llamada a la interacción genuina
+  research:
+    - Investigar el tema y buscar fuentes primarias
+    - Contrastar fechas y acontecimientos
+    - Guardar las URLs utilizadas
+    - No inventar citas ni testimonios
+objectives: [Retención, Tiempo de reproducción, Compartidos, Guardados, Comentarios genuinos, Seguidores nuevos]
+north_star: No perseguir visualizaciones a costa de la identidad editorial y la credibilidad.
 pillars:
   - {id: historias, name: Historias de marcas y diseñadores, weight: 0.30}
   - {id: educacion, name: Educación sobre ropa, fardos y vintage, weight: 0.25}
-  - {id: cultura, name: Cultura streetwear, weight: 0.20}
+  - {id: cultura, name: Cultura streetwear, fútbol, hip-hop y skate, weight: 0.20}
   - {id: producto, name: Productos y selección de prendas, weight: 0.15}
   - {id: comunidad, name: Comunidad y fútbol, weight: 0.10}
-objectives: [Construir comunidad, Aumentar alcance, Sumar personas al grupo de WhatsApp, Generar ventas]
 cta:
-  default: Sumate al grupo de WhatsApp de BlueMoney. Link en la bio.
+  default: "Bluemoney Culture. La cultura detrás de lo que vestimos."
   variants:
+    - Sumate al grupo de WhatsApp de Bluemoney. Link en la bio.
     - Seguinos para más historias de marcas.
-    - Escribinos por DM si querés esta prenda.
-hashtags: ["#BlueMoney", "#ropaseleccionada", "#streetwear", "#vintage"]
+hashtags: ["#BluemoneyCulture", "#streetwear", "#historiadelamoda", "#vintage"]
 voice:
   provider: elevenlabs
-  voice_id_env: ELEVENLABS_VOICE_ID    # clon de Cristian (narra BlueMoney)
+  voice_id_env: ELEVENLABS_VOICE_ID        # clon de Cristian; si falta, se resuelve por nombre exacto:
+  voice_name: cristian bluemoney           # nombre del clon existente en la cuenta (no se crea nada)
   model_id: eleven_multilingual_v2
-  settings: {stability: 0.45, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true, speed: 1.0}
-  words_per_second: 2.6               # ritmo estimado para calcular duración
+  settings: {stability: 0.45, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true, speed: 1.05}
+  words_per_second: 2.9
+  max_chars_per_item: 1600                 # ~75 s
 visual:
   palette: {primary: "#0B3D91", secondary: "#0A0A0A", accent: "#F5C400", text: "#FFFFFF"}
   font_title: Inter Display Black
   font_body: Inter SemiBold
   subtitles: {font: Inter Black, size: 88, primary: "#FFFFFF", highlight: "#F5C400", outline: "#000000", position_y: 0.68, words_per_line: 3, uppercase: true}
-  intro: {enabled: true, duration: 1.2, text: "BLUEMONEY"}
-  outro: {enabled: true, duration: 2.5, text: "SUMATE A LA COMUNIDAD", subtext: "Link en la bio"}
+  intro: {enabled: false, duration: 0, text: "BLUEMONEY CULTURE"}   # sin intro: el hook arranca en el segundo 0
+  outro: {enabled: true, duration: 2.2, text: "BLUEMONEY CULTURE", subtext: "La cultura detrás de lo que vestimos"}
   motion: {zoom: 0.12, transition: fade, transition_duration: 0.35}
-  logo: null                           # assets/logo.png cuando lo tengas
+  logo: null
 music:
   default: assets/music/gos_ambient_pulse.m4a
-  volume_db: -20
+  volume_db: -21
   duck: true
-video: {width: 1080, height: 1920, fps: 30, min_seconds: 30, max_seconds: 50}
+images:
+  providers: [wikimedia, openverse]        # pexels cuando haya PEXELS_API_KEY
+  allowed_licenses: [cc0, public domain, pd, cc by, cc by-sa]   # nada NC/ND ni fair use
+video: {width: 1080, height: 1920, fps: 30, min_seconds: 30, max_seconds: 75}

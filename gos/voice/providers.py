@@ -52,17 +52,48 @@ class ElevenLabsProvider:
 
     def __init__(self) -> None:
         self.api_key = config.env("ELEVENLABS_API_KEY")
-        if not self.api_key:
-            raise VoiceError("Falta ELEVENLABS_API_KEY en tu .env local (ver .env.example).")
+        # En la nube la key la inyecta el proxy (Network secret): no pasa por el código ni por el disco.
+        self.proxy_auth = (config.env("GOS_ELEVENLABS_AUTH", "") or "").lower() == "proxy"
+        if not self.api_key and not self.proxy_auth:
+            raise VoiceError("Falta ELEVENLABS_API_KEY en tu .env local (ver .env.example), "
+                             "o GOS_ELEVENLABS_AUTH=proxy si la key está como Network secret.")
 
-    @staticmethod
-    def voice_id(voice_cfg: dict[str, Any]) -> str:
+    @property
+    def headers(self) -> dict[str, str]:
+        return {"xi-api-key": self.api_key} if self.api_key else {}
+
+    def voice_id(self, voice_cfg: dict[str, Any]) -> str:
+        """voice_id desde la variable de la marca; si falta, busca el clon EXISTENTE por nombre exacto."""
         var = voice_cfg.get("voice_id_env", "ELEVENLABS_VOICE_ID")
         vid = config.env(var)
-        if not vid:
-            raise VoiceError(f"Falta {var} en tu .env local. Copiá el ID de tu clon existente "
-                             "(ElevenLabs > Voices). El sistema no crea ni elige voces.")
-        return vid
+        if vid:
+            return vid
+        name = voice_cfg.get("voice_name")
+        if name:
+            return self.resolve_voice_name(name)
+        raise VoiceError(f"Falta {var} en tu .env local. Copiá el ID de tu clon existente "
+                         "(ElevenLabs > Voices). El sistema no crea ni elige voces.")
+
+    def resolve_voice_name(self, name: str) -> str:
+        import json as _json
+        import requests
+
+        cache = config.DATA_DIR / "voices.json"
+        known = _json.loads(cache.read_text(encoding="utf-8")) if cache.exists() else {}
+        if name.lower() in known:
+            return known[name.lower()]
+        r = requests.get(f"{ELEVEN_BASE.replace('/v1', '/v2')}/voices", params={"search": name, "page_size": 100},
+                         headers=self.headers, timeout=30)
+        if r.status_code != 200:
+            raise VoiceError(f"No pude listar tus voces ({r.status_code}): {r.text[:200]}")
+        matches = [v for v in r.json().get("voices", []) if v.get("name", "").strip().lower() == name.lower()]
+        if len(matches) != 1:
+            raise VoiceError(f"Esperaba exactamente 1 voz llamada '{name}' en tu cuenta y encontré {len(matches)}. "
+                             f"Definí {'ELEVENLABS_VOICE_ID'} con el ID correcto.")
+        known[name.lower()] = matches[0]["voice_id"]
+        cache.parent.mkdir(parents=True, exist_ok=True)
+        cache.write_text(_json.dumps(known, indent=2), encoding="utf-8")
+        return matches[0]["voice_id"]
 
     def model(self, voice_cfg: dict[str, Any]) -> str:
         return config.env("ELEVENLABS_MODEL_ID") or voice_cfg.get("model_id", "eleven_multilingual_v2")
@@ -80,7 +111,7 @@ class ElevenLabsProvider:
         for attempt in range(3):     # reintentos sólo ante errores transitorios
             try:
                 r = requests.post(url, params={"output_format": "mp3_44100_128"}, json=body, timeout=120,
-                                  headers={"xi-api-key": self.api_key, "Content-Type": "application/json"})
+                                  headers={**self.headers, "Content-Type": "application/json"})
             except requests.RequestException as exc:
                 last_err = exc
                 continue
@@ -107,7 +138,7 @@ class ElevenLabsProvider:
     def subscription(self) -> dict[str, Any]:
         import requests
 
-        r = requests.get(f"{ELEVEN_BASE}/user/subscription", headers={"xi-api-key": self.api_key}, timeout=30)
+        r = requests.get(f"{ELEVEN_BASE}/user/subscription", headers=self.headers, timeout=30)
         r.raise_for_status()
         d = r.json()
         return {k: d.get(k) for k in ("tier", "character_count", "character_limit", "next_character_count_reset_unix")}

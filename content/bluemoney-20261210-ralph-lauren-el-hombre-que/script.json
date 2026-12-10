@@ -1,0 +1,52 @@
+{
+  "content_id": "bluemoney-20261210-ralph-lauren-el-hombre-que",
+  "title": "Ralph Lauren: el hombre que convirtió la ropa en un estilo de vida",
+  "pillar": "historias",
+  "hook": "Ralph Lauren no nació siendo millonario, ni heredó una marca de lujo.",
+  "hooks": [
+    "Ralph Lauren no nació siendo millonario, ni heredó una marca de lujo.",
+    "Una de las marcas más lujosas del mundo empezó con un pibe del Bronx vendiendo corbatas.",
+    "La chomba más copiada de la historia no vende ropa: vende un mundo."
+  ],
+  "scenes": [
+    {"id": 1, "text": "Ralph Lauren no nació siendo millonario, ni heredó una marca de lujo. Empezó vendiendo corbatas.",
+     "visual": {"kind": "image", "query": "Ralph Lauren designer portrait", "images": 2, "on_screen": "Ralph Lauren",
+                "proposal": "Retrato de Ralph Lauren (foto con licencia CC) y corte a corbatas clásicas. Golpe visual en 'corbatas'."}},
+    {"id": 2, "text": "En 1967, un joven llamado Ralph Lauren decidió lanzar su propia línea de corbatas bajo el nombre Polo.",
+     "visual": {"kind": "text_card", "on_screen": "1967 · Polo",
+                "proposal": "Placa de época: año grande y la palabra Polo, como etiqueta de corbata."}},
+    {"id": 3, "text": "Pero tenía una idea diferente: no quería simplemente diseñar ropa. Quería construir un universo.",
+     "visual": {"kind": "image", "query": "Ralph Lauren store interior", "images": 1, "on_screen": "Un universo",
+                "proposal": "Interior de una tienda Ralph Lauren: madera, cuero, ambientación. Muestra el 'universo', no la prenda."}},
+    {"id": 4, "text": "En 1968 presentó su primera colección masculina. Y en 1972 lanzó una prenda que terminaría convirtiéndose en un símbolo mundial: la clásica chomba Polo, disponible originalmente en 24 colores.",
+     "visual": {"kind": "image", "query": "Polo Ralph Lauren polo shirt", "images": 2, "on_screen": "1972 · 24 colores",
+                "proposal": "Chombas Polo en varios colores (foto con licencia o prendas propias de Bluemoney). Texto '24 colores'."}},
+    {"id": 5, "text": "Pero lo verdaderamente inteligente fue lo que vino después.",
+     "visual": {"kind": "text_card", "on_screen": "Lo que vino después",
+                "proposal": "Placa de transición, fondo oscuro, genera expectativa."}},
+    {"id": 6, "text": "Ralph Lauren entendió que la gente no compraba solamente una camisa. Compraba una imagen: elegancia, deporte, tradición, riqueza y ese estilo americano que parecía sacado de una película.",
+     "visual": {"kind": "image", "query": "polo match horse", "images": 2, "on_screen": "Compraba una imagen",
+                "proposal": "Partido de polo y caballos: el imaginario aspiracional que la marca vendía."}},
+    {"id": 7, "text": "Con el tiempo llegaron Polo Sport, el icónico Polo Bear y colecciones inspiradas en el mundo ecuestre, el rugby y el oeste americano.",
+     "visual": {"kind": "image", "query": "Ralph Lauren Polo Bear sweater", "images": 2, "on_screen": "Polo Sport · Polo Bear",
+                "proposal": "Polo Bear (suéter o vidriera) y piezas de rugby/western. Si no hay foto con licencia, prendas propias."}},
+    {"id": 8, "text": "Y así, una marca que comenzó con unas corbatas terminó construyendo uno de los universos más reconocibles de la moda.",
+     "visual": {"kind": "image", "query": "Ralph Lauren flagship store", "images": 1, "on_screen": "De corbatas a imperio",
+                "proposal": "Fachada de una flagship Ralph Lauren: la escala del imperio."}},
+    {"id": 9, "text": "Porque Ralph Lauren entendió algo que todavía hoy muchas marcas no comprenden: No se trata solamente de lo que vendés. Se trata del mundo que hacés sentir a quienes te compran.",
+     "visual": {"kind": "text_card", "on_screen": "El mundo que hacés sentir",
+                "proposal": "Placa con la frase clave, tipografía grande; es la idea para guardar y compartir."}},
+    {"id": 10, "text": "Ahora te pregunto: ¿cuál es esa marca que para vos representa mucho más que ropa?",
+     "visual": {"kind": "text_card", "on_screen": "¿Qué marca es más que ropa?",
+                "proposal": "Pregunta directa a cámara en placa, invita a comentar con una marca concreta."}}
+  ],
+  "cta": "Bluemoney Culture. La cultura detrás de lo que vestimos.",
+  "caption": "Empezó vendiendo corbatas en 1967 y terminó construyendo uno de los universos más reconocibles de la moda.\nLa clave de Ralph Lauren nunca fue solo la chomba: fue el mundo que hacía sentir.\n\n¿Cuál es esa marca que para vos representa mucho más que ropa?",
+  "hashtags": ["#RalphLauren", "#PoloRalphLauren", "#historiadelamoda"],
+  "sources": [
+    {"title": "Ralph Lauren – Wikipedia", "url": "https://en.wikipedia.org/wiki/Ralph_Lauren", "claim": "Nació en el Bronx (1939), hijo de inmigrantes; lanzó la empresa en 1967 con corbatas; primera línea masculina 'Polo' en 1968"},
+    {"title": "Lauren Creates the Polo Clothing Line – EBSCO Research Starters", "url": "https://www.ebsco.com/research-starters/history/lauren-creates-polo-clothing-line", "claim": "El nombre Polo surge en el acuerdo de 1967 con Beau Brummell; las corbatas llevaban la etiqueta Polo"},
+    {"title": "Ralph Lauren Corporation – Wikipedia", "url": "https://en.wikipedia.org/wiki/Ralph_Lauren_Corporation", "claim": "En 1972 lanzó la chomba de algodón en 24 colores; Polo Sport en 1992"},
+    {"title": "The History of the Iconic Polo Bear – Complex", "url": "https://www.complex.com/style/a/andrew-lasane/the-history-of-the-iconic-polo-bear", "claim": "Origen del Polo Bear"}
+  ]
+}

@@ -63,11 +63,49 @@ def test_no_voice_without_approval(item_with_script, eleven):
     assert eleven == []
 
 
-def test_missing_voice_id_never_guessed(approved_item, monkeypatch, eleven):
+class FakeVoices:
+    status_code = 200
+    text = ""
+
+    def __init__(self, names):
+        self._names = names
+
+    def json(self):
+        return {"voices": [{"name": n, "voice_id": f"id-{i}"} for i, n in enumerate(self._names)]}
+
+
+def _fake_get(monkeypatch, names):
+    import requests
+    seen = []
+
+    def fake_get(url, params=None, headers=None, timeout=None):
+        seen.append(url)
+        return FakeVoices(names)
+    monkeypatch.setattr(requests, "get", fake_get)
+    return seen
+
+
+def test_voice_resolved_by_exact_name_only(approved_item, monkeypatch, eleven):
     monkeypatch.delenv("ELEVENLABS_VOICE_ID")
-    with pytest.raises(VoiceError, match="ELEVENLABS_VOICE_ID"):
+    seen = _fake_get(monkeypatch, ["Cristian BlueMoney", "cristian bluemoney v2", "Otra"])
+    engine.generate(approved_item, "elevenlabs")
+    assert eleven[0]["url"].endswith("/text-to-speech/id-0/with-timestamps")
+    assert len(seen) == 1 and (config.DATA_DIR / "voices.json").exists()
+
+
+def test_missing_voice_never_guessed(approved_item, monkeypatch, eleven):
+    monkeypatch.delenv("ELEVENLABS_VOICE_ID")
+    _fake_get(monkeypatch, ["Cristian", "bluemoney"])          # ninguna coincide exacto
+    with pytest.raises(VoiceError, match="exactamente 1"):
         engine.generate(approved_item, "elevenlabs")
     assert eleven == []
+
+
+def test_proxy_auth_sends_no_key(approved_item, monkeypatch, eleven):
+    monkeypatch.delenv("ELEVENLABS_API_KEY")
+    monkeypatch.setenv("GOS_ELEVENLABS_AUTH", "proxy")
+    engine.generate(approved_item, "elevenlabs")
+    assert "xi-api-key" not in eleven[0]["headers"]
 
 
 def test_elevenlabs_call_cache_and_ledger(approved_item, eleven):
@@ -101,3 +139,19 @@ def test_per_item_limit(approved_item, monkeypatch, eleven):
 def test_dry_run_does_not_call(approved_item, eleven):
     info = engine.generate(approved_item, "elevenlabs", dry_run=True)
     assert info["dry_run"] and eleven == [] and approved_item.state == "SCRIPT_APPROVED"
+
+
+def test_anchored_timings_follow_pauses():
+    from gos.voice.alignment import anchored_word_timings
+    text = "Primera frase corta. Segunda frase un poco más larga que la otra."
+    words = anchored_word_timings(text, 6.0, [(2.0, 2.6)])
+    second = next(w for w in words if w["word"] == "Segunda")
+    assert second["start"] >= 2.6 and words[-1]["end"] <= 6.0
+
+
+def test_import_requires_approval(item_with_script, tmp_path):
+    from gos.voice.engine import import_audio
+    fake = tmp_path / "x.mp3"
+    fake.write_bytes(b"x")
+    with pytest.raises(StateError):
+        import_audio(item_with_script, str(fake))

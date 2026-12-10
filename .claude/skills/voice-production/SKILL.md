@@ -11,6 +11,14 @@ description: Genera narraciones con la API oficial de ElevenLabs usando clones d
 - Sólo se genera con guion `SCRIPT_APPROVED` cuyo hash coincide con el aprobado (lo valida el código).
 - Antes de cada generación real: `python -m gos voice <id> --provider elevenlabs --dry-run` y revisar `month_used` / `month_limit`.
 
+## Dos vías para generar
+1. **API directa** (`gos voice <id> --provider elevenlabs`): key en `.env` local o como Network secret
+   (`GOS_ELEVENLABS_AUTH=proxy`). Trae tiempos por carácter (subtítulos exactos).
+2. **Conector ElevenLabs de Claude** (`creative_generate_speech`): voz "Voz Cristian Bluemoney"
+   (voice_id `tUmbt2EWTij2eQnFHi33`, confirmado con `creative_list_voices`), modelo `eleven_multilingual_v2`,
+   `generations_count: 1`. Antes: `account_get_usage` + `estimate_only`. Descargar el MP3 y
+   `python -m gos voice <id> --import-audio narration.mp3 --billed <créditos>` (tiempos anclados a silencios).
+
 ## Cómo funciona `gos/voice/engine.py`
 - Endpoint: `POST /v1/text-to-speech/{voice_id}/with-timestamps` (devuelve audio + tiempos por carácter, usados para subtítulos sincronizados).
 - Caché: clave = sha256(texto + voice_id + modelo + settings). Misma entrada ⇒ 0 créditos.
@@ -20,7 +28,7 @@ description: Genera narraciones con la API oficial de ElevenLabs usando clones d
 - Modelo: `eleven_multilingual_v2` (calidad). `eleven_flash_v2_5` cuesta la mitad: usar sólo para borradores.
 
 ## Presupuesto de referencia
-- Reel de 40-48 s ≈ 600-700 caracteres. 1 Reel diario de BlueMoney ≈ 20.000 caracteres/mes ⇒ entra en Starter si no se suman otras marcas.
+- Reel de 45 s ≈ 650 caracteres; de 75 s ≈ 1.300. Plan actual: 40.000 créditos/mes. 1 Reel diario de 75 s ≈ 39.000/mes: justo. Preferir 45-60 s.
 
 ## Voz de prueba
 `--provider offline` usa espeak-ng: sirve para probar sincronía y render, **no es publicable** (QA lo marca).

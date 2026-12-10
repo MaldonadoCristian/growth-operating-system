@@ -1,0 +1,160 @@
+"""Búsqueda y descarga de imágenes con licencia compatible con uso comercial (Openverse / Wikimedia Commons).
+
+Sólo acepta CC0, dominio público, CC BY y CC BY-SA (nada NC/ND ni "fair use"). Cada descarga queda
+registrada en brands/<slug>/assets/licenses.yaml con autor, licencia y URL de origen para el crédito.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import re
+import time
+from pathlib import Path
+from typing import Any
+from urllib.parse import urlparse
+
+import yaml
+
+from gos import config
+
+UA = "GOSContentFactory/0.1 (editorial image licensing lookup)"
+OPENVERSE = "https://api.openverse.org/v1/images/"
+ALLOWED = {"cc0": "CC0", "pdm": "Dominio público", "by": "CC BY", "by-sa": "CC BY-SA"}
+DOWNLOAD_HOSTS = {"upload.wikimedia.org", "live.staticflickr.com", "images.pexels.com"}
+
+
+class ImageSearchError(Exception):
+    pass
+
+
+def _get(url: str, params: dict | None = None, tries: int = 3):
+    import requests
+
+    for attempt in range(tries):
+        r = requests.get(url, params=params, headers={"User-Agent": UA}, timeout=40)
+        if r.status_code == 429 and attempt < tries - 1:
+            wait = 30
+            m = re.search(r"(\d+) seconds", r.text)
+            if m:
+                wait = min(int(m.group(1)) + 2, 200)
+            time.sleep(wait)
+            continue
+        return r
+    return r
+
+
+def search_openverse(query: str, limit: int = 20) -> list[dict[str, Any]]:
+    r = _get(OPENVERSE, {"q": query, "license": ",".join(ALLOWED), "page_size": limit, "mature": "false"})
+    if r.status_code != 200:
+        raise ImageSearchError(f"Openverse respondió {r.status_code}: {r.text[:200]}")
+    out = []
+    for it in r.json().get("results", []):
+        lic = (it.get("license") or "").lower()
+        host = urlparse(it.get("url") or "").hostname or ""
+        if lic not in ALLOWED or host not in DOWNLOAD_HOSTS:
+            continue
+        w, h = it.get("width") or 0, it.get("height") or 0
+        if w and h and min(w, h) < 700:
+            continue
+        out.append({
+            "provider": "openverse", "id": it["id"], "title": it.get("title") or "", "url": it["url"],
+            "width": w, "height": h, "source": it.get("source"), "creator": it.get("creator") or "desconocido",
+            "license": ALLOWED[lic] + (f" {it['license_version']}" if it.get("license_version") else ""),
+            "license_url": it.get("license_url") or "", "landing": it.get("foreign_landing_url") or "",
+        })
+    # Preferir verticales y grandes (menos recorte en 9:16).
+    out.sort(key=lambda c: ((c["height"] or 1) / (c["width"] or 1) >= 1, (c["width"] or 0) * (c["height"] or 0)),
+             reverse=True)
+    return out
+
+
+COMMONS = "https://commons.wikimedia.org/w/api.php"
+_LIC_MAP = [("cc0", "CC0"), ("public domain", "Dominio público"), ("pd", "Dominio público"),
+            ("cc by-sa", "CC BY-SA"), ("cc-by-sa", "CC BY-SA"), ("cc by", "CC BY"), ("cc-by", "CC BY")]
+
+
+def _strip_html(text: str) -> str:
+    return re.sub(r"<[^>]+>", "", text or "").strip()
+
+
+def search_wikimedia(query: str, limit: int = 20) -> list[dict[str, Any]]:
+    """Wikimedia Commons. Con un token (Network secret en la nube o WIKIMEDIA_TOKEN local) evita el 429."""
+    from gos import config as _c
+    import requests
+
+    headers = {"User-Agent": UA}
+    if _c.env("WIKIMEDIA_TOKEN"):
+        headers["Authorization"] = f"Bearer {_c.env('WIKIMEDIA_TOKEN')}"
+    r = requests.get(COMMONS, params={
+        "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrlimit": limit,
+        "gsrsearch": f"{query} filetype:bitmap", "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata",
+        "iiurlwidth": 1920}, headers=headers, timeout=40)
+    if r.status_code != 200:
+        raise ImageSearchError(f"Wikimedia respondió {r.status_code}: {r.text[:160]}")
+    out = []
+    for page in (r.json().get("query", {}).get("pages", {}) or {}).values():
+        info = (page.get("imageinfo") or [{}])[0]
+        meta = info.get("extmetadata", {})
+        short = _strip_html(meta.get("LicenseShortName", {}).get("value", "")).lower()
+        lic = next((label for key, label in _LIC_MAP if short.startswith(key)), None)
+        nc_nd = any(x in short for x in ("nc", "nd", "fair use", "non-free"))
+        if not lic or nc_nd or info.get("mime") not in ("image/jpeg", "image/png"):
+            continue
+        if min(info.get("width", 0), info.get("height", 0)) < 700:
+            continue
+        version = re.search(r"(\d\.\d)", short)
+        out.append({
+            "provider": "wikimedia", "id": page.get("pageid"), "title": page.get("title", "").removeprefix("File:"),
+            "url": info.get("thumburl") or info["url"], "width": info.get("width"), "height": info.get("height"),
+            "source": "commons", "creator": _strip_html(meta.get("Artist", {}).get("value", "")) or "desconocido",
+            "license": lic + (f" {version.group(1)}" if version and lic.startswith("CC BY") else ""),
+            "license_url": meta.get("LicenseUrl", {}).get("value", ""), "landing": info.get("descriptionurl", ""),
+            "restrictions": meta.get("Restrictions", {}).get("value", ""),
+        })
+    return out
+
+
+def search(query: str, providers: list[str] | None = None) -> list[dict[str, Any]]:
+    errors = []
+    for prov in providers or ["wikimedia", "openverse"]:
+        try:
+            found = search_wikimedia(query) if prov == "wikimedia" else search_openverse(query)
+            if found:
+                return found
+        except ImageSearchError as exc:
+            errors.append(str(exc))
+    if errors:
+        raise ImageSearchError(" | ".join(errors))
+    return []
+
+
+def download(candidate: dict[str, Any], dest_dir: Path) -> Path:
+    import requests
+
+    ext = Path(urlparse(candidate["url"]).path).suffix.lower() or ".jpg"
+    if ext not in {".jpg", ".jpeg", ".png", ".webp"}:
+        raise ImageSearchError(f"Formato no soportado: {ext}")
+    name = re.sub(r"[^a-z0-9]+", "-", candidate["title"].lower())[:40].strip("-") or "imagen"
+    path = dest_dir / f"{name}-{hashlib.sha1(candidate['url'].encode()).hexdigest()[:8]}{ext}"
+    if not path.exists():
+        r = requests.get(candidate["url"], headers={"User-Agent": UA}, timeout=60)
+        if r.status_code != 200 or not r.headers.get("content-type", "").startswith("image/"):
+            raise ImageSearchError(f"No pude descargar {candidate['url']} ({r.status_code})")
+        dest_dir.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(r.content)
+    return path
+
+
+def register_license(brand_dir: Path, file: Path, c: dict[str, Any]) -> None:
+    db_path = brand_dir / "assets" / "licenses.yaml"
+    db = (yaml.safe_load(db_path.read_text(encoding="utf-8")) or {}) if db_path.exists() else {}
+    db[file.name] = {"source": f"{c['provider']}/{c.get('source') or ''}".strip("/"), "license": c["license"],
+                     "license_url": c["license_url"], "author": c["creator"], "title": c["title"],
+                     "url": c["landing"] or c["url"], "ai_generated": False}
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    db_path.write_text("# archivo: {source, license, author, url, ai_generated}\n" +
+                       yaml.safe_dump(db, allow_unicode=True, sort_keys=True), encoding="utf-8")
+
+
+def credit_line(entry: dict[str, Any]) -> str:
+    return f"{entry.get('title') or 'Imagen'} · {entry.get('author')} · {entry.get('license')}"

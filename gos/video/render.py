@@ -64,7 +64,11 @@ def render(item: Item) -> dict[str, Any]:
         segments.append((text_card(build / "intro.jpg", vis["intro"]["text"], vis, W, H), intro))
     for i, scene in enumerate(script.scenes):
         dur = starts[i + 1] - starts[i]
-        segments.append((build / f"scene_{scene.id:02d}.jpg", dur))
+        imgs = sorted(build.glob(f"scene_{scene.id:02d}_*.jpg"))
+        if not imgs:
+            raise RuntimeError(f"Falta el visual de la escena {scene.id}: corré `gos assets` primero.")
+        for img in imgs:     # varias imágenes reparten la duración de la escena
+            segments.append((img, dur / len(imgs)))
     if vis["outro"]["enabled"]:
         outro_img = text_card(build / "outro.jpg", vis["outro"]["text"], vis, W, H, subtext=vis["outro"]["subtext"])
         segments.append((outro_img, total - intro - starts[-1]))

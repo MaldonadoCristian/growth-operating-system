@@ -43,5 +43,5 @@ def test_end_to_end_offline_reel(approved_item):
     assert (v["width"], v["height"]) == (1080, 1920)
     assert report["passed"], [c for c in report["checks"] if not c["ok"]]
     assert not report["publishable"]           # voz de prueba + placeholder => no publicable
-    assert "#BlueMoney" in build_caption(Item(approved_item.id))
+    assert "#BluemoneyCulture" in build_caption(Item(approved_item.id))
     assert Item(approved_item.id).state == "READY_FOR_REVIEW"
