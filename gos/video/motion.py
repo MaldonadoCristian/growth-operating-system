@@ -114,8 +114,11 @@ def swatches(params: dict, visual: dict, W: int, H: int) -> Callable[[float, flo
     rows = math.ceil(n / cols)
     label = params.get("label", "")
     bg = _background(visual, W, H, params.get("variant", 3))
-    font = _font(visual["font_title"], 110)
     gap, left = 18, int(W * 0.08)
+    size = 110
+    while label and size > 56 and ImageDraw.Draw(bg).textlength(label.upper(), font=_font(visual["font_title"], size)) > W * 0.84:
+        size -= 4
+    font = _font(visual["font_title"], size)
     cell = int((W - 2 * left - gap * (cols - 1)) / cols)
     top = int(H * 0.17) + (130 if label else 0)
 

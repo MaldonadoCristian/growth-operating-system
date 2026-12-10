@@ -5,7 +5,7 @@
   "pillar": "historias",
   "notes": "Versión 45 s pedida por Cristian",
   "topic_key": "ece2f3918b4ad79d",
-  "state": "SCRIPT_DRAFT",
+  "state": "READY_FOR_REVIEW",
   "created_at": "2026-12-10T21:01:16+00:00",
   "history": [
     {
@@ -19,13 +19,105 @@
       "state": "SCRIPT_DRAFT",
       "by": "system",
       "note": "guion validado, esperando aprobación humana"
+    },
+    {
+      "at": "2026-12-10T21:14:31+00:00",
+      "state": "SCRIPT_APPROVED",
+      "by": "Cristian Maldonado (tarjeta de aprobación, 10/12/2026 18:14)",
+      "note": "guion aprobado"
+    },
+    {
+      "at": "2026-12-10T21:15:14+00:00",
+      "state": "VOICED",
+      "by": "system",
+      "note": "narración importada (ElevenLabs)"
+    },
+    {
+      "at": "2026-12-10T21:15:17+00:00",
+      "state": "ASSETS_READY",
+      "by": "system",
+      "note": "{\"images\": 7, \"placeholders\": 0, \"missing_licenses\": 0}"
+    },
+    {
+      "at": "2026-12-10T21:16:55+00:00",
+      "state": "RENDERED",
+      "by": "system",
+      "note": "42.57 s"
+    },
+    {
+      "at": "2026-12-10T21:16:57+00:00",
+      "state": "QA_PASSED",
+      "by": "system",
+      "note": "0 fallas, 0 avisos"
+    },
+    {
+      "at": "2026-12-10T21:16:57+00:00",
+      "state": "READY_FOR_REVIEW",
+      "by": "system",
+      "note": "listo para revisión humana; no se publica automáticamente"
+    },
+    {
+      "at": "2026-12-10T21:18:48+00:00",
+      "state": "RENDERED",
+      "by": "system",
+      "note": "42.57 s"
+    },
+    {
+      "at": "2026-12-10T21:18:50+00:00",
+      "state": "QA_PASSED",
+      "by": "system",
+      "note": "0 fallas, 0 avisos"
+    },
+    {
+      "at": "2026-12-10T21:18:50+00:00",
+      "state": "READY_FOR_REVIEW",
+      "by": "system",
+      "note": "listo para revisión humana; no se publica automáticamente"
+    },
+    {
+      "at": "2026-12-10T21:21:37+00:00",
+      "state": "RENDERED",
+      "by": "system",
+      "note": "42.57 s"
+    },
+    {
+      "at": "2026-12-10T21:21:39+00:00",
+      "state": "QA_PASSED",
+      "by": "system",
+      "note": "0 fallas, 0 avisos"
+    },
+    {
+      "at": "2026-12-10T21:21:39+00:00",
+      "state": "READY_FOR_REVIEW",
+      "by": "system",
+      "note": "listo para revisión humana; no se publica automáticamente"
     }
   ],
-  "artifacts": {},
+  "artifacts": {
+    "video": {
+      "file": "/home/user/growth-operating-system/output/bluemoney-20261210-ralph-lauren-el-hombre-que-v2.mp4",
+      "duration": 42.57,
+      "segments": 8,
+      "music": "assets/music/gos_ambient_pulse.m4a"
+    }
+  },
   "script": {
     "hash": "887655aa9da1e14a3b6152a755eb4f50a6647277493132241cf13cc230db08bd",
     "estimated_seconds": 45.2,
     "words": 101,
     "characters": 573
+  },
+  "approval": {
+    "hash": "887655aa9da1e14a3b6152a755eb4f50a6647277493132241cf13cc230db08bd",
+    "by": "Cristian Maldonado (tarjeta de aprobación, 10/12/2026 18:14)"
+  },
+  "voice": {
+    "provider": "elevenlabs-import",
+    "approved_hash": "887655aa9da1e14a3b6152a755eb4f50a6647277493132241cf13cc230db08bd",
+    "timing_source": "transcript",
+    "chars": 573,
+    "billed_chars": 313,
+    "publishable": true,
+    "duration": 40.36
   }
 }

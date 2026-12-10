@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import csv
+import re
 import json
 from datetime import datetime, timezone
 from pathlib import Path
@@ -103,7 +104,8 @@ def load_transcript_words(path: str, expected: int) -> list[dict[str, Any]]:
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     raw = data.get("words", data) if isinstance(data, dict) else data
     words = [{"word": w.get("text") or w.get("word"), "start": float(w["start"]), "end": float(w["end"])}
-             for w in raw if w.get("type", "word") == "word"]
+             for w in raw if w.get("type", "word") == "word"
+             and not re.fullmatch(r"\[[^\]]*\]", (w.get("text") or w.get("word") or "").strip())]
     if len(words) != expected:
         raise VoiceError(f"La transcripción tiene {len(words)} palabras y el guion {expected}: no coinciden.")
     return words
