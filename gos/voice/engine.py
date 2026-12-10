@@ -98,7 +98,19 @@ def generate(item: Item, provider_name: str | None = None, dry_run: bool = False
     return info
 
 
-def import_audio(item: Item, mp3_path: str, billed: int | None = None) -> dict[str, Any]:
+def load_transcript_words(path: str, expected: int) -> list[dict[str, Any]]:
+    """Lee palabras con tiempos de una transcripción (ElevenLabs Scribe: {"words": [{text,type,start,end}]})."""
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    raw = data.get("words", data) if isinstance(data, dict) else data
+    words = [{"word": w.get("text") or w.get("word"), "start": float(w["start"]), "end": float(w["end"])}
+             for w in raw if w.get("type", "word") == "word"]
+    if len(words) != expected:
+        raise VoiceError(f"La transcripción tiene {len(words)} palabras y el guion {expected}: no coinciden.")
+    return words
+
+
+def import_audio(item: Item, mp3_path: str, billed: int | None = None,
+                 words_path: str | None = None) -> dict[str, Any]:
     """Importa una narración generada con el conector de ElevenLabs (u otra vía) para el guion aprobado.
 
     Mismas guardias que generate(): exige aprobación vigente y registra el consumo en el ledger.
@@ -120,14 +132,19 @@ def import_audio(item: Item, mp3_path: str, billed: int | None = None) -> dict[s
     dest = out_dir / "narration.mp3"
     shutil.copyfile(src, dest)
     duration = probe_duration(dest)
-    words = anchored_word_timings(text, duration, detect_pauses(dest))
+    if words_path:   # tiempos reales por palabra (transcripción)
+        words = load_transcript_words(words_path, len(text.split()))
+        timing = "transcript"
+    else:
+        words = anchored_word_timings(text, duration, detect_pauses(dest))
+        timing = "anchored"
     (out_dir / "words.json").write_text(json.dumps(words, indent=1, ensure_ascii=False), encoding="utf-8")
     month = datetime.now(timezone.utc).strftime("%Y-%m")
     billed = len(text) if billed is None else billed
     record({"at": datetime.now(timezone.utc).isoformat(timespec="seconds"), "month": month, "content_id": item.id,
             "provider": "elevenlabs", "model": "import", "chars": len(text), "billed_chars": billed, "cache_hit": 0})
     item.data["voice"] = {"provider": "elevenlabs-import", "approved_hash": item.data["approval"]["hash"],
-                          "timing_source": "anchored", "chars": len(text), "billed_chars": billed,
+                          "timing_source": timing, "chars": len(text), "billed_chars": billed,
                           "publishable": True, "duration": round(duration, 2)}
     if item.state != "VOICED":
         item.transition("VOICED", note="narración importada (ElevenLabs)")

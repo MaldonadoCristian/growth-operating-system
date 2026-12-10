@@ -32,7 +32,7 @@ def build_ass(words: list[dict[str, Any]], style: dict[str, Any], offset: float,
 ScriptType: v4.00+
 PlayResX: {width}
 PlayResY: {height}
-WrapStyle: 2
+WrapStyle: 0
 ScaledBorderAndShadow: yes
 
 [V4+ Styles]
@@ -44,7 +44,18 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     hl = ass_color(style.get("highlight", "#FFD400"))
     events = []
-    groups = [words[i:i + n] for i in range(0, len(words), n)]
+    max_chars = int(style.get("max_chars", 18 if upper else 22))
+    groups, cur = [], []
+    for w in words:   # cortar por cantidad de palabras, largo de línea y fin de frase
+        if cur and (len(cur) >= n or len(" ".join(x["word"] for x in cur + [w])) > max_chars):
+            groups.append(cur)
+            cur = []
+        cur.append(w)
+        if w["word"][-1] in ".?!:":
+            groups.append(cur)
+            cur = []
+    if cur:
+        groups.append(cur)
     for gi, group in enumerate(groups):
         next_group_start = groups[gi + 1][0]["start"] if gi + 1 < len(groups) else None
         for wi, w in enumerate(group):

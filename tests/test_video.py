@@ -45,3 +45,12 @@ def test_end_to_end_offline_reel(approved_item):
     assert not report["publishable"]           # voz de prueba + placeholder => no publicable
     assert "#BluemoneyCulture" in build_caption(Item(approved_item.id))
     assert Item(approved_item.id).state == "READY_FOR_REVIEW"
+
+
+def test_subtitle_groups_break_on_sentence_and_length():
+    words = [{"word": w, "start": i, "end": i + 0.8} for i, w in
+             enumerate(["que", "vendés.", "Se", "trata", "extraordinariamente", "bien"])]
+    ass = build_ass(words, {"words_per_line": 3, "uppercase": True}, 0, 1080, 1920)
+    lines = [l.split(",,0,0,0,,")[1] for l in ass.splitlines() if l.startswith("Dialogue")]
+    assert not any("VENDÉS." in l and "SE" in l.replace("VENDÉS.", "") for l in lines)
+    assert all(len(l.replace("{\\\\r}", "")) < 120 for l in lines)

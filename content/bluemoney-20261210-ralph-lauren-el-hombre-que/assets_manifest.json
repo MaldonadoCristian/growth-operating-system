@@ -1,0 +1,118 @@
+[
+  {
+    "scene": 1,
+    "kind": "image",
+    "file": "build/scene_01_1.jpg",
+    "placeholder": true,
+    "query": "Ralph Lauren designer portrait",
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 2,
+    "kind": "text_card",
+    "file": "build/scene_02_1.jpg",
+    "placeholder": false,
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 3,
+    "kind": "image",
+    "file": "build/scene_03_1.jpg",
+    "placeholder": true,
+    "query": "Ralph Lauren store interior",
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 4,
+    "kind": "image",
+    "file": "build/scene_04_1.jpg",
+    "placeholder": true,
+    "query": "Polo Ralph Lauren polo shirt",
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 5,
+    "kind": "text_card",
+    "file": "build/scene_05_1.jpg",
+    "placeholder": false,
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 6,
+    "kind": "image",
+    "file": "build/scene_06_1.jpg",
+    "placeholder": true,
+    "query": "polo match horse",
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 7,
+    "kind": "image",
+    "file": "build/scene_07_1.jpg",
+    "placeholder": true,
+    "query": "Ralph Lauren Polo Bear sweater",
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 8,
+    "kind": "image",
+    "file": "build/scene_08_1.jpg",
+    "placeholder": true,
+    "query": "Ralph Lauren flagship store",
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 9,
+    "kind": "text_card",
+    "file": "build/scene_09_1.jpg",
+    "placeholder": false,
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 10,
+    "kind": "text_card",
+    "file": "build/scene_10_1.jpg",
+    "placeholder": false,
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  }
+]

@@ -53,7 +53,7 @@ def cmd_voice(a):
     from gos.voice.engine import generate
     if a.import_audio:
         from gos.voice.engine import import_audio
-        _print(import_audio(Item(a.id), a.import_audio, a.billed))
+        _print(import_audio(Item(a.id), a.import_audio, a.billed, a.words))
         return
     _print(generate(Item(a.id), a.provider, dry_run=a.dry_run))
 
@@ -162,6 +162,7 @@ def build_parser() -> argparse.ArgumentParser:
     v.add_argument("--dry-run", action="store_true", help="sólo estima consumo y verifica topes")
     v.add_argument("--import-audio", metavar="MP3", help="importar una narración generada fuera (conector ElevenLabs)")
     v.add_argument("--billed", type=int, default=None, help="créditos cobrados por esa narración")
+    v.add_argument("--words", help="JSON de palabras con tiempos (transcripción Scribe) para subtítulos exactos")
     v.set_defaults(fn=cmd_voice)
     for name, fn, hlp in (("assets", cmd_assets, "preparar visuales y licencias"),
                           ("render", cmd_render, "renderizar MP4 9:16"), ("qa", cmd_qa, "control de calidad"),

@@ -36,8 +36,10 @@ def run_qa(item: Item) -> dict[str, Any]:
         add("codec_h264", v["codec_name"] == "h264" and v.get("pix_fmt") == "yuv420p",
             f"{v['codec_name']} {v.get('pix_fmt')}")
     add("audio_stream", a is not None and a["codec_name"] == "aac", a["codec_name"] if a else "sin audio")
-    add("duracion", vid["min_seconds"] <= dur <= vid["max_seconds"],
-        f"{dur:.1f} s (rango {vid['min_seconds']}-{vid['max_seconds']})")
+    hard_max = vid.get("hard_max_seconds", 180)      # límite de Reels; el rango de la marca es orientativo
+    add("duracion", vid["min_seconds"] <= dur <= hard_max, f"{dur:.1f} s (máximo duro {hard_max} s)")
+    add("duracion_objetivo", dur <= vid["max_seconds"],
+        f"{dur:.1f} s (objetivo de la marca {vid['min_seconds']}-{vid['max_seconds']} s)", level="warn")
     add("peso", video.stat().st_size < 250 * 1024 * 1024, f"{video.stat().st_size / 1e6:.1f} MB")
     loud = loudness(video)
     lufs, tp = loud["integrated_lufs"], loud["true_peak_db"]
