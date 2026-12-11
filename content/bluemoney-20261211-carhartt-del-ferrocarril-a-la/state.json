@@ -5,7 +5,7 @@
   "pillar": "historias",
   "notes": "Serie tono bogoclassics (7 videos)",
   "topic_key": "ea1182897dd21e62",
-  "state": "READY_FOR_REVIEW",
+  "state": "QA_PASSED",
   "created_at": "2026-12-11T19:22:39+00:00",
   "history": [
     {
@@ -55,6 +55,24 @@
       "state": "READY_FOR_REVIEW",
       "by": "system",
       "note": "listo para revisión humana; no se publica automáticamente"
+    },
+    {
+      "at": "2026-12-11T22:08:44+00:00",
+      "state": "ASSETS_READY",
+      "by": "system",
+      "note": "{\"images\": 8, \"placeholders\": 0, \"missing_licenses\": 0}"
+    },
+    {
+      "at": "2026-12-11T22:23:47+00:00",
+      "state": "RENDERED",
+      "by": "system",
+      "note": "38.8 s"
+    },
+    {
+      "at": "2026-12-11T22:23:51+00:00",
+      "state": "QA_PASSED",
+      "by": "system",
+      "note": "0 fallas, 0 avisos"
     }
   ],
   "artifacts": {

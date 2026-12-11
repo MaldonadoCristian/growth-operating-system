@@ -48,7 +48,7 @@
       "check": "peso",
       "ok": true,
       "level": "fail",
-      "detail": "55.8 MB"
+      "detail": "55.3 MB"
     },
     {
       "check": "loudness",

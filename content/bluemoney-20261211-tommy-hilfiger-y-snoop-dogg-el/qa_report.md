@@ -11,7 +11,7 @@
 | audio_stream | ✅ | aac |
 | duracion | ✅ | 40.0 s (máximo duro 180 s) |
 | duracion_objetivo | ✅ | 40.0 s (objetivo de la marca 30-75 s) |
-| peso | ✅ | 50.3 MB |
+| peso | ✅ | 49.6 MB |
 | loudness | ✅ | -13.8 LUFS (objetivo -14) |
 | true_peak | ✅ | -1.4 dBFS |
 | guion_aprobado | ✅ | aprobado por Cristian Maldonado (tarjeta de decisión 11/12 19:23Z, serie de 7) |
