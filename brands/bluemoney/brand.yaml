@@ -76,6 +76,23 @@ voice:
   settings: {stability: 0.45, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true, speed: 1.05}
   words_per_second: 2.5                # medido con eleven_v4: 101 palabras en 40 s
   max_chars_per_item: 1600                 # ~75 s
+  avoid_tags: [whispers, whispering, whisper]   # Cristian 11/12: el susurro suena a historia de terror, no a relato
+  # Nombres en inglés dichos como los dice un argentino (R marcada). Sólo cambia el audio, no los subtítulos.
+  # Mismo número de palabras a cada lado.
+  pronunciations:
+    Ralph Lauren: Ralf Lóren
+    Lauren: Lóren
+    Brooklyn: Brúklin
+    Brownsville: Bráunsvil
+    Crown Heights: Cráun Jáits
+    Lo Lifes: Lo Láifs
+    Bloomingdale's: Blúmindeils
+    Raekwon: Ráekuon
+    Wu-Tang: Uu-Tang
+    Snow Beach: Snóu Bich
+    Bluemoney: Blumóni
+    Culture: Cúlchur
+    country: cáuntri
 visual:
   palette: {primary: "#0B3D91", secondary: "#0A0A0A", accent: "#F5C400", text: "#FFFFFF"}
   font_title: Inter Display Black

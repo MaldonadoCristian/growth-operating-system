@@ -36,25 +36,25 @@
       "check": "duracion",
       "ok": true,
       "level": "fail",
-      "detail": "42.4 s (máximo duro 180 s)"
+      "detail": "43.9 s (máximo duro 180 s)"
     },
     {
       "check": "duracion_objetivo",
       "ok": true,
       "level": "warn",
-      "detail": "42.4 s (objetivo de la marca 30-75 s)"
+      "detail": "43.9 s (objetivo de la marca 30-75 s)"
     },
     {
       "check": "peso",
       "ok": true,
       "level": "fail",
-      "detail": "53.6 MB"
+      "detail": "55.8 MB"
     },
     {
       "check": "loudness",
       "ok": true,
       "level": "fail",
-      "detail": "-14.3 LUFS (objetivo -14)"
+      "detail": "-14.1 LUFS (objetivo -14)"
     },
     {
       "check": "true_peak",
@@ -66,7 +66,7 @@
       "check": "guion_aprobado",
       "ok": true,
       "level": "fail",
-      "detail": "aprobado por Cristian Maldonado (tarjeta de decisión 11/12 16:30Z)"
+      "detail": "aprobado por Cristian Maldonado (tarjeta de decisión 11/12 19:17Z)"
     },
     {
       "check": "licencias",
@@ -100,8 +100,8 @@
     }
   ],
   "loudness": {
-    "integrated_lufs": -14.3,
+    "integrated_lufs": -14.1,
     "true_peak_db": -1.4
   },
-  "duration": 42.4
+  "duration": 43.93
 }

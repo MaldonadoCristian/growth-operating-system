@@ -64,14 +64,26 @@ def narration_text(script: Script) -> str:
     return " ".join(p for p in parts if p)
 
 
-def tts_text(script: "Script") -> str:
-    """Texto para el TTS: narración + etiquetas de interpretación (no se muestran en subtítulos)."""
+def apply_pronunciations(text: str, mapping: dict[str, str] | None) -> str:
+    """Reescribe nombres en inglés como se dicen en argentino (sólo para el TTS; subtítulos quedan bien escritos).
+
+    Cada reemplazo debe tener la misma cantidad de palabras que el original para no romper la alineación.
+    """
+    for src, dst in sorted((mapping or {}).items(), key=lambda kv: -len(kv[0])):
+        text = re.sub(rf"(?<![\w-]){re.escape(src)}(?![\w-])", dst, text)
+    return text
+
+
+def tts_text(script: "Script", brand: dict[str, Any] | None = None) -> str:
+    """Texto para el TTS: narración + etiquetas de interpretación (no se muestran en subtítulos)
+    + pronunciaciones de la marca (voice.pronunciations)."""
+    pron = ((brand or {}).get("voice") or {}).get("pronunciations")
     parts = []
     for s in script.scenes:
         tag = script.voice_direction.get(str(s.id), "")
-        parts.append(f"{tag} {s.text.strip()}".strip())
+        parts.append(f"{tag} {apply_pronunciations(s.text.strip(), pron)}".strip())
     tag = script.voice_direction.get("cta", "")
-    parts.append(f"{tag} {script.cta.strip()}".strip())
+    parts.append(f"{tag} {apply_pronunciations(script.cta.strip(), pron)}".strip())
     return " ".join(parts)
 
 
@@ -114,6 +126,13 @@ def check(item: Item) -> dict[str, Any]:
         errors.append(f"Pilar '{script.pillar}' no existe en {brand['slug']}: {pillar_ids(brand)}")
     if not script.scenes[0].text.strip().startswith(script.hook.strip()[:20]):
         warnings.append("El hook no coincide con el inicio de la primera escena.")
+    vcfg = brand.get("voice", {})
+    for k, tag in script.voice_direction.items():
+        if tag.strip("[] ").lower() in {t.strip("[] ").lower() for t in vcfg.get("avoid_tags", [])}:
+            errors.append(f"Etiqueta de voz {tag} (escena {k}) está prohibida por la marca (voice.avoid_tags).")
+    for src, dst in (vcfg.get("pronunciations") or {}).items():
+        if len(src.split()) != len(dst.split()):
+            errors.append(f"Pronunciación '{src}' -> '{dst}' cambia la cantidad de palabras.")
     rules = brand.get("script_rules", {})
     n_hooks = int(rules.get("alt_hooks", 0))
     if n_hooks and len(script.hooks) < n_hooks:

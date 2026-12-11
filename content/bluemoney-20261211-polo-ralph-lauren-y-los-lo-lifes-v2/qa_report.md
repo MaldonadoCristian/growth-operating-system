@@ -9,12 +9,12 @@
 | fps | ✅ | 30.00 fps |
 | codec_h264 | ✅ | h264 yuv420p |
 | audio_stream | ✅ | aac |
-| duracion | ✅ | 42.4 s (máximo duro 180 s) |
-| duracion_objetivo | ✅ | 42.4 s (objetivo de la marca 30-75 s) |
-| peso | ✅ | 53.6 MB |
-| loudness | ✅ | -14.3 LUFS (objetivo -14) |
+| duracion | ✅ | 43.9 s (máximo duro 180 s) |
+| duracion_objetivo | ✅ | 43.9 s (objetivo de la marca 30-75 s) |
+| peso | ✅ | 55.8 MB |
+| loudness | ✅ | -14.1 LUFS (objetivo -14) |
 | true_peak | ✅ | -1.4 dBFS |
-| guion_aprobado | ✅ | aprobado por Cristian Maldonado (tarjeta de decisión 11/12 16:30Z) |
+| guion_aprobado | ✅ | aprobado por Cristian Maldonado (tarjeta de decisión 11/12 19:17Z) |
 | licencias | ✅ | todas registradas |
 | sin_placeholders | ✅ | ok |
 | ia_declarada | ✅ | ninguna |
