@@ -16,3 +16,20 @@
 | Remotion | Remotion License (gratis hasta 3 personas) | En evaluación |
 
 Recursos visuales: cada imagen externa se registra en `brands/<slug>/assets/licenses.yaml`; QA bloquea las que no tienen licencia.
+
+## Herramientas externas (apps aparte, sin código copiado al repo)
+
+| Herramienta | Licencia | Uso |
+|---|---|---|
+| HyperFrames (HeyGen) | Apache-2.0 (framework) | Efectos y animación de Reels |
+| ComfyUI | GPL-3.0 (cada modelo con su licencia: evitar "non-commercial") | Visuales IA |
+| VoiceStudio | AGPL-3.0 (modelos con licencia propia) | Transcripción y borradores de voz |
+| OpenWhispr | MIT | Dictado y transcripción |
+| Cap | AGPL-3.0 (crates cap-camera*/scap-* MIT) | Grabación de pantalla/cámara |
+| Chatwoot | MIT, salvo `enterprise/` (comercial) | Bandeja omnicanal |
+| OpenSEO | MIT (datos de DataForSEO, pago) | Investigación SEO |
+| AppFlowy | AGPL-3.0 | Calendario editorial y wiki |
+| Plane | AGPL-3.0 | Gestión de proyectos |
+| Cal.diy | MIT | Agenda |
+
+Detalle y prioridades: `docs/HERRAMIENTAS-OPEN-SOURCE.md`.

@@ -35,3 +35,8 @@ python -m gos script bluemoney-20261211-como-reconocer-una-levi-s-501
 # persona: python -m gos approve bluemoney-20261211-como-reconocer-una-levi-s-501 --by Cristian
 python -m gos produce bluemoney-20261211-como-reconocer-una-levi-s-501 --provider elevenlabs
 ```
+
+## Herramientas externas
+Ver `docs/HERRAMIENTAS-OPEN-SOURCE.md`. Para el acabado visual: `hyperframes` y `comfyui`; ideas dictadas: `openwhispr`;
+tiempos de subtítulos sin créditos: `voicestudio`; clips propios: `cap`; elegir temas con datos: `open-seo`;
+planificación: `appflowy`/`plane`; leads: `chatwoot`, `cal-diy`.
