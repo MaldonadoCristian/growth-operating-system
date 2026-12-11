@@ -22,43 +22,43 @@
       "brand": "bluemoney",
       "topic": "Polo Ralph Lauren y los Lo Lifes",
       "created_at": "2026-12-11T16:28:35+00:00",
-      "state": "READY_FOR_REVIEW"
+      "state": "QA_PASSED"
     },
     "bluemoney-20261211-run-dmc-y-adidas-la-publicidad": {
       "brand": "bluemoney",
       "topic": "Run-DMC y Adidas: la publicidad que nadie pagó",
       "created_at": "2026-12-11T19:22:39+00:00",
-      "state": "READY_FOR_REVIEW"
+      "state": "QA_PASSED"
     },
     "bluemoney-20261211-nike-air-force-1-la-zapatilla": {
       "brand": "bluemoney",
       "topic": "Nike Air Force 1: la zapatilla que Harlem salvó",
       "created_at": "2026-12-11T19:22:39+00:00",
-      "state": "RENDERED"
+      "state": "QA_PASSED"
     },
     "bluemoney-20261211-tommy-hilfiger-y-snoop-dogg-el": {
       "brand": "bluemoney",
       "topic": "Tommy Hilfiger y Snoop Dogg: el buzo que agotó Nueva York",
       "created_at": "2026-12-11T19:22:39+00:00",
-      "state": "READY_FOR_REVIEW"
+      "state": "QA_PASSED"
     },
     "bluemoney-20261211-timberland-la-bota-de-laburo-que": {
       "brand": "bluemoney",
       "topic": "Timberland: la bota de laburo que el rap hizo suya",
       "created_at": "2026-12-11T19:22:39+00:00",
-      "state": "READY_FOR_REVIEW"
+      "state": "QA_PASSED"
     },
     "bluemoney-20261211-stussy-la-firma-con-fibron-que": {
       "brand": "bluemoney",
       "topic": "Stüssy: la firma con fibrón que fundó el streetwear",
       "created_at": "2026-12-11T19:22:39+00:00",
-      "state": "READY_FOR_REVIEW"
+      "state": "QA_PASSED"
     },
     "bluemoney-20261211-carhartt-del-ferrocarril-a-la": {
       "brand": "bluemoney",
       "topic": "Carhartt: del ferrocarril a la calle",
       "created_at": "2026-12-11T19:22:39+00:00",
-      "state": "READY_FOR_REVIEW"
+      "state": "QA_PASSED"
     }
   },
   "topics": {
