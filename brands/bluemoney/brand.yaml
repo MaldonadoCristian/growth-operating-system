@@ -80,7 +80,9 @@ visual:
   palette: {primary: "#0B3D91", secondary: "#0A0A0A", accent: "#F5C400", text: "#FFFFFF"}
   font_title: Inter Display Black
   font_body: Inter SemiBold
-  subtitles: {font: Inter Black, size: 88, primary: "#FFFFFF", highlight: "#F5C400", outline: "#000000", position_y: 0.68, words_per_line: 3, uppercase: true}
+  subtitles: {font: Inter SemiBold, size: 56, primary: "#FFFFFF", highlight: "#FFFFFF", outline: "#000000", outline_width: 3, shadow: 1, position_y: 0.83, words_per_line: 6, max_chars: 34, uppercase: false, karaoke: false}   # tono bogoclassics: subtítulo chico, minúscula, sin karaoke
+  image_style: fullbleed            # foto a pantalla completa, sin placa de título (on_screen vacío)
+  look: {contrast: 1.06, saturation: 0.85, warmth: 0.04, vignette: true, grain: 6}   # look film
   intro: {enabled: false, duration: 0, text: "BLUEMONEY CULTURE"}   # sin intro: el hook arranca en el segundo 0
   outro: {enabled: true, duration: 2.2, text: "BLUEMONEY CULTURE", subtext: "La cultura detrás de lo que vestimos"}
   motion: {zoom: 0.12, transition: fade, transition_duration: 0.35}

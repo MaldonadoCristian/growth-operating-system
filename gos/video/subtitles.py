@@ -37,12 +37,14 @@ ScaledBorderAndShadow: yes
 
 [V4+ Styles]
 Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
-Style: Reel,{style.get('font', 'Inter Black')},{style.get('size', 76)},{ass_color(style.get('primary', '#FFFFFF'))},&H000000FF,{ass_color(style.get('outline', '#000000'))},&H64000000,-1,0,0,0,100,100,0,0,1,6,2,2,80,80,{margin_v},1
+Style: Reel,{style.get('font', 'Inter Black')},{style.get('size', 76)},{ass_color(style.get('primary', '#FFFFFF'))},&H000000FF,{ass_color(style.get('outline', '#000000'))},&H64000000,{-1 if style.get('bold', True) else 0},0,0,0,100,100,0,0,1,{style.get('outline_width', 6)},{style.get('shadow', 2)},2,80,80,{margin_v},1
 
 [Events]
 Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
 """
     hl = ass_color(style.get("highlight", "#FFD400"))
+    karaoke = bool(style.get("karaoke", True))       # False: frase entera sin resaltar palabra (estilo documental)
+    pop = int(style.get("pop", 108))
     events = []
     max_chars = int(style.get("max_chars", 18 if upper else 22))
     groups, cur = [], []
@@ -72,7 +74,7 @@ Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
             parts = []
             for wj, other in enumerate(group):
                 txt = _clean(other["word"], upper)
-                parts.append(f"{{\\c{hl}\\fscx108\\fscy108}}{txt}{{\\r}}" if wj == wi else txt)
+                parts.append(f"{{\\c{hl}\\fscx{pop}\\fscy{pop}}}{txt}{{\\r}}" if wj == wi and karaoke else txt)
             events.append(f"Dialogue: 0,{ts(start + offset)},{ts(end + offset)},Reel,,0,0,0,,{' '.join(parts)}")
     return header + "\n".join(events) + "\n"
 

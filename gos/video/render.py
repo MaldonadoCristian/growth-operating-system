@@ -132,9 +132,10 @@ def render(item: Item) -> dict[str, Any]:
           f"linear=true,aresample=48000")
     config.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     final = config.OUTPUT_DIR / f"{item.id}.mp4"
+    look = film_look(brand.get("visual", {}).get("look"))
     run(["-i", str(silent), "-i", str(mix), "-filter_complex",
-         f"[0:v]subtitles='{subs}':fontsdir='{fonts_dir}',format=yuv420p[v];[1:a]{ln}[a]",
-         "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "20",
+         f"[0:v]{look}subtitles='{subs}':fontsdir='{fonts_dir}',format=yuv420p[v];[1:a]{ln}[a]",
+         "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "10M", "-bufsize", "20M",
          "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", str(fps), "-c:a", "aac", "-b:a", "192k",
          "-movflags", "+faststart", str(final)])
     for c in clips:
@@ -145,6 +146,28 @@ def render(item: Item) -> dict[str, Any]:
     if item.state != "RENDERED":  # re-ejecutar invalida las etapas posteriores
         item.transition("RENDERED", note=f"{info['duration']} s")
     return info
+
+
+def film_look(look: dict[str, Any] | None) -> str:
+    """Filtro ffmpeg de 'look de película' (antes de los subtítulos, para que el texto quede limpio)."""
+    if not look:
+        return ""
+    parts = []
+    eq = []
+    if "contrast" in look:
+        eq.append(f"contrast={look['contrast']}")
+    if "saturation" in look:
+        eq.append(f"saturation={look['saturation']}")
+    if eq:
+        parts.append("eq=" + ":".join(eq))
+    if look.get("warmth"):
+        w = float(look["warmth"])
+        parts.append(f"colorbalance=rm={w:.3f}:bm={-w:.3f}:rh={w/2:.3f}:bh={-w/2:.3f}")
+    if look.get("vignette"):
+        parts.append("vignette=PI/5")
+    if look.get("grain"):
+        parts.append(f"noise=alls={int(look['grain'])}:allf=t")
+    return ",".join(parts) + "," if parts else ""
 
 
 def safe_name(text: str) -> str:

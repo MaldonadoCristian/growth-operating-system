@@ -87,9 +87,14 @@ def image_card(src: Path, out: Path, text: str, visual: dict, width: int = 1080,
     left, top = (img.width - W) // 2, (img.height - H) // 3     # sesgo hacia arriba: caras suelen estar arriba
     img = img.crop((left, top, left + W, top + H))
     shade = Image.new("L", (1, 256))
+    light = visual.get("image_style") == "fullbleed"     # foto a pantalla completa: sólo un degradé suave abajo
     for y in range(256):     # oscuro arriba (título) y abajo (subtítulos), claro al centro
         t = y / 255
-        shade.putpixel((0, y), int(255 * (0.78 * max(0, 1 - t / 0.42) ** 1.4 + 0.70 * max(0, (t - 0.55) / 0.45) ** 1.2)))
+        if light:
+            v = (0.25 * max(0, 1 - t / 0.2) if text else 0) + 0.55 * max(0, (t - 0.62) / 0.38) ** 1.5
+        else:
+            v = 0.78 * max(0, 1 - t / 0.42) ** 1.4 + 0.70 * max(0, (t - 0.55) / 0.45) ** 1.2
+        shade.putpixel((0, y), int(255 * min(v, 1)))
     mask = shade.resize((W, H))
     img = Image.composite(Image.new("RGB", (W, H), _rgb(visual["palette"]["secondary"])), img, mask)
     d = ImageDraw.Draw(img)
@@ -101,7 +106,8 @@ def image_card(src: Path, out: Path, text: str, visual: dict, width: int = 1080,
                          spacing=int(font.size * 0.1))
     if credit:
         f = ImageFont.truetype(font_path("Inter"), 34)
-        d.text((W * 0.04, H * 0.975), credit[:150], font=f, fill=(210, 210, 210))
+        y = H * (0.03 if light else 0.975)       # en fullbleed el crédito va arriba para no tapar subtítulos
+        d.text((W * 0.04, y), credit[:150], font=f, fill=(210, 210, 210))
     out.parent.mkdir(parents=True, exist_ok=True)
     img.save(out, quality=92)
     return out
