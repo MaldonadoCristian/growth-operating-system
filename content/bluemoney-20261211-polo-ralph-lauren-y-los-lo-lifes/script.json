@@ -1,0 +1,44 @@
+{
+  "content_id": "bluemoney-20261211-polo-ralph-lauren-y-los-lo-lifes",
+  "title": "Polo Ralph Lauren: la marca de los millonarios que la calle convirtió en leyenda",
+  "pillar": "historias",
+  "hook": "Ralph Lauren hacía ropa para millonarios.",
+  "hooks": [
+    "Ralph Lauren hacía ropa para millonarios. Pero en la calle la hicieron leyenda unos pibes de Brooklyn que no podían pagarla.",
+    "La marca del country club se volvió un símbolo del barrio. Y la culpa la tuvo un grupo de pibes de Brooklyn.",
+    "¿Cómo termina una chomba de jugador de polo siendo uniforme del rap?"
+  ],
+  "voice_direction": {"1": "[intrigued]", "3": "[curious]", "4": "[mischievously]", "5": "[seriously]", "6": "[excited]", "7": "[curious]", "cta": "[softly]"},
+  "scenes": [
+    {"id": 1, "text": "Ralph Lauren hacía ropa para millonarios. Pero en la calle la hicieron leyenda unos pibes de Brooklyn que no podían pagarla.",
+     "visual": {"kind": "motion", "motion": {"type": "kinetic", "lines": ["Ropa para", "millonarios.", "Leyenda", "en Brooklyn."], "highlight": [3]},
+                "proposal": "Hook tipográfico en dos golpes: 'ropa para millonarios' y, al girar, 'leyenda en Brooklyn' en el color de acento."}},
+    {"id": 2, "text": "Ralph no vendía ropa: vendía pertenecer. Caballos, yates, universidades caras.",
+     "visual": {"kind": "image", "query": "polo match players horses", "images": 1, "on_screen": "Vendía pertenecer",
+                "proposal": "Foto de un partido de polo: el mundo aspiracional que el logo prometía."}},
+    {"id": 3, "text": "En 1988, dos grupos de adolescentes de Brownsville y Crown Heights se unieron: los Lo Lifes. Lo, de Polo.",
+     "visual": {"kind": "motion", "motion": {"type": "counter", "from": 1967, "to": 1988, "label": "Nacen los Lo Lifes"},
+                "proposal": "Contador de 1967 (nace Polo) a 1988 (nacen los Lo Lifes): el salto del club al barrio."}},
+    {"id": 4, "text": "Su método era el boosting: entrar a tiendas como Saks o Bloomingdale's y salir vestidos de Polo de pies a cabeza.",
+     "visual": {"kind": "image", "query": "Saks Fifth Avenue flagship facade", "images": 1, "on_screen": "Boosting",
+                "proposal": "Fachada de una gran tienda de Manhattan; palabra 'BOOSTING' grande."}},
+    {"id": 5, "text": "La marca nunca les habló a ellos. Por eso usarla era una bandera.",
+     "visual": {"kind": "image", "query": "Brownsville Houses Brooklyn", "images": 1, "on_screen": "Una bandera",
+                "proposal": "Calle o monoblocks de Brownsville: el contraste con el yate y el caballo."}},
+    {"id": 6, "text": "El rap hizo el resto: en 1994, Raekwon apareció con una campera Snow Beach en un video del Wu-Tang. Hoy es pieza de culto.",
+     "visual": {"kind": "image", "query": "Raekwon", "images": 2, "on_screen": "El Wu-Tang Clan",
+                "proposal": "Fotos de Raekwon y del Wu-Tang Clan en vivo (licencia CC)."}},
+    {"id": 7, "text": "¿Qué marca creés que se hizo grande gracias a la calle?",
+     "visual": {"kind": "motion", "motion": {"type": "kinetic", "lines": ["¿Qué marca", "hizo grande", "la calle?"], "highlight": [2]},
+                "proposal": "Pregunta directa para comentarios, en tipografía grande."}}
+  ],
+  "cta": "Bluemoney Culture. La cultura detrás de lo que vestimos.",
+  "caption": "Ralph Lauren diseñó un mundo de caballos, yates y country clubs. En 1988, en Brooklyn, los Lo Lifes lo convirtieron en otra cosa: una bandera.\n\nDel club al barrio y del barrio al rap: así Polo tuvo dos vidas.\n\n¿Qué marca creés que se hizo grande gracias a la calle?",
+  "hashtags": ["#PoloRalphLauren", "#LoLifes", "#streetwearhistory", "#hiphopfashion"],
+  "sources": [
+    {"title": "Lo Lifes – Wikipedia", "url": "https://en.wikipedia.org/wiki/Lo_Lifes", "claim": "Fundados en 1988 por dos grupos de Brownsville (Polo U.S.A.) y Crown Heights (Ralphie's Kids); 'Lo' viene de Polo; practicaban boosting"},
+    {"title": "Rack-Lo – Wikipedia", "url": "https://en.wikipedia.org/wiki/Rack-Lo", "claim": "Cofundador; describe el grupo como crew de 'boosting' de Polo"},
+    {"title": "Bury Me With the Lo On – Dazed", "url": "https://www.dazeddigital.com/fashion/article/37368/1/bury-me-with-the-lo-on-film-lo-lifes-gang-new-york-ralph-lauren-shoplifting-80s", "claim": "Se llevaban la ropa de tiendas como Saks y Bloomingdale's; 'nunca fue pensada para ellos'"},
+    {"title": "Raekwon talks Polo Snow Beach – Complex", "url": "https://www.complex.com/style/a/complex/raekwon-talks-ralph-lauren-polo-snow-beach-jacket", "claim": "Campera Snow Beach (1993) usada por Raekwon en el video 'Can It Be All So Simple' (1994); hoy pieza de colección"}
+  ]
+}

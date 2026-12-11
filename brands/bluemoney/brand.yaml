@@ -74,7 +74,7 @@ voice:
   voice_name: cristian bluemoney           # nombre del clon existente en la cuenta (no se crea nada)
   model_id: eleven_multilingual_v2
   settings: {stability: 0.45, similarity_boost: 0.8, style: 0.15, use_speaker_boost: true, speed: 1.05}
-  words_per_second: 2.35               # medido: tu voz leyó 211 palabras en 91 s
+  words_per_second: 2.5                # medido con eleven_v4: 101 palabras en 40 s
   max_chars_per_item: 1600                 # ~75 s
 visual:
   palette: {primary: "#0B3D91", secondary: "#0A0A0A", accent: "#F5C400", text: "#FFFFFF"}

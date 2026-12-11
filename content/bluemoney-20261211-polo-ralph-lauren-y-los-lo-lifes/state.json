@@ -1,0 +1,111 @@
+{
+  "id": "bluemoney-20261211-polo-ralph-lauren-y-los-lo-lifes",
+  "brand": "bluemoney",
+  "topic": "Polo Ralph Lauren y los Lo Lifes: cómo la calle hizo leyenda a la marca",
+  "pillar": "historias",
+  "notes": "",
+  "topic_key": "cda248cc9032ec35",
+  "state": "READY_FOR_REVIEW",
+  "created_at": "2026-12-11T14:32:29+00:00",
+  "history": [
+    {
+      "at": "2026-12-11T14:32:29+00:00",
+      "state": "BRIEF",
+      "by": "system",
+      "note": "creado"
+    },
+    {
+      "at": "2026-12-11T14:32:48+00:00",
+      "state": "SCRIPT_DRAFT",
+      "by": "system",
+      "note": "guion validado, esperando aprobación humana"
+    },
+    {
+      "at": "2026-12-11T14:36:52+00:00",
+      "state": "SCRIPT_APPROVED",
+      "by": "Cristian Maldonado (tarjeta de aprobación, 11/12/2026 11:34)",
+      "note": "guion aprobado"
+    },
+    {
+      "at": "2026-12-11T14:37:29+00:00",
+      "state": "VOICED",
+      "by": "system",
+      "note": "narración importada (ElevenLabs)"
+    },
+    {
+      "at": "2026-12-11T15:00:01+00:00",
+      "state": "ASSETS_READY",
+      "by": "system",
+      "note": "{\"images\": 8, \"placeholders\": 0, \"missing_licenses\": 0}"
+    },
+    {
+      "at": "2026-12-11T15:01:47+00:00",
+      "state": "RENDERED",
+      "by": "system",
+      "note": "49.37 s"
+    },
+    {
+      "at": "2026-12-11T15:01:51+00:00",
+      "state": "QA_PASSED",
+      "by": "system",
+      "note": "0 fallas, 0 avisos"
+    },
+    {
+      "at": "2026-12-11T15:01:51+00:00",
+      "state": "READY_FOR_REVIEW",
+      "by": "system",
+      "note": "listo para revisión humana; no se publica automáticamente"
+    },
+    {
+      "at": "2026-12-11T15:02:09+00:00",
+      "state": "ASSETS_READY",
+      "by": "system",
+      "note": "{\"images\": 8, \"placeholders\": 0, \"missing_licenses\": 0}"
+    },
+    {
+      "at": "2026-12-11T15:04:01+00:00",
+      "state": "RENDERED",
+      "by": "system",
+      "note": "49.37 s"
+    },
+    {
+      "at": "2026-12-11T15:04:04+00:00",
+      "state": "QA_PASSED",
+      "by": "system",
+      "note": "0 fallas, 0 avisos"
+    },
+    {
+      "at": "2026-12-11T15:04:04+00:00",
+      "state": "READY_FOR_REVIEW",
+      "by": "system",
+      "note": "listo para revisión humana; no se publica automáticamente"
+    }
+  ],
+  "artifacts": {
+    "video": {
+      "file": "/home/user/growth-operating-system/output/bluemoney-20261211-polo-ralph-lauren-y-los-lo-lifes.mp4",
+      "duration": 49.37,
+      "segments": 9,
+      "music": "assets/music/gos_ambient_pulse.m4a"
+    }
+  },
+  "script": {
+    "hash": "15a663fff15e81f6987e5ecda2e9bd59eb1033d1a2ee4fd12c6ed5cea6137e80",
+    "estimated_seconds": 53.4,
+    "words": 128,
+    "characters": 725
+  },
+  "approval": {
+    "hash": "15a663fff15e81f6987e5ecda2e9bd59eb1033d1a2ee4fd12c6ed5cea6137e80",
+    "by": "Cristian Maldonado (tarjeta de aprobación, 11/12/2026 11:34)"
+  },
+  "voice": {
+    "provider": "elevenlabs-import",
+    "approved_hash": "15a663fff15e81f6987e5ecda2e9bd59eb1033d1a2ee4fd12c6ed5cea6137e80",
+    "timing_source": "transcript",
+    "chars": 725,
+    "billed_chars": 402,
+    "publishable": true,
+    "duration": 47.15
+  }
+}

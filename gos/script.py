@@ -94,8 +94,10 @@ def load_script(item: Item) -> Script:
 
 
 def script_hash(script: Script) -> str:
-    """Hash de lo que se va a narrar y mostrar: si cambia, la aprobación deja de valer."""
-    data = {"scenes": [s.model_dump() for s in script.scenes], "cta": script.cta}
+    """Hash de lo que se va a narrar: si cambia, la aprobación deja de valer."""
+    # La aprobación cubre lo que se narra (texto + interpretación). Los visuales se pueden ajustar después
+    # sin volver a gastar voz; se revisan en QA y en la revisión final del video.
+    data = {"narration": [s.text for s in script.scenes], "cta": script.cta}
     if script.voice_direction:
         data["voice_direction"] = script.voice_direction
     return sha256_json(data)

@@ -11,9 +11,16 @@
       "topic": "Ralph Lauren: el hombre que convirtió la ropa en un estilo de vida",
       "created_at": "2026-12-10T21:01:16+00:00",
       "state": "READY_FOR_REVIEW"
+    },
+    "bluemoney-20261211-polo-ralph-lauren-y-los-lo-lifes": {
+      "brand": "bluemoney",
+      "topic": "Polo Ralph Lauren y los Lo Lifes: cómo la calle hizo leyenda a la marca",
+      "created_at": "2026-12-11T14:32:29+00:00",
+      "state": "READY_FOR_REVIEW"
     }
   },
   "topics": {
-    "ece2f3918b4ad79d": "bluemoney-20261210-ralph-lauren-el-hombre-que-v2"
+    "ece2f3918b4ad79d": "bluemoney-20261210-ralph-lauren-el-hombre-que-v2",
+    "cda248cc9032ec35": "bluemoney-20261211-polo-ralph-lauren-y-los-lo-lifes"
   }
 }
