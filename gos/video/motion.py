@@ -30,7 +30,20 @@ def ease_in_out(t: float) -> float:
     return 3 * t * t - 2 * t * t * t
 
 
-def _background(visual: dict, w: int, h: int, variant: int) -> Image.Image:
+def _photo_background(path: str, w: int, h: int) -> Image.Image:
+    """Foto de la misma pieza, desenfocada y oscurecida: el texto se lee y la escena no queda vacía."""
+    from PIL import ImageEnhance
+    img = Image.open(path).convert("RGB")
+    sc = max(w / img.width, h / img.height)
+    img = img.resize((int(img.width * sc + 1), int(img.height * sc + 1)))
+    l, t = (img.width - w) // 2, (img.height - h) // 2
+    img = img.crop((l, t, l + w, t + h)).filter(ImageFilter.GaussianBlur(w // 40))
+    return ImageEnhance.Brightness(ImageEnhance.Color(img).enhance(0.6)).enhance(0.32)
+
+
+def _background(visual: dict, w: int, h: int, variant: int, photo: str | None = None) -> Image.Image:
+    if photo and Path(photo).exists():
+        return _photo_background(photo, w, h)
     pal = visual["palette"]
     base, accent = _rgb(pal["secondary"]), _rgb(pal["primary"])
     img = Image.new("RGB", (w, h), base)
@@ -63,7 +76,7 @@ def _accent_bar(d: ImageDraw.ImageDraw, visual: dict, x: int, y: int, progress: 
 def kinetic(params: dict, visual: dict, W: int, H: int) -> Callable[[float, float], Image.Image]:
     lines: list[str] = params.get("lines") or [params.get("text", "")]
     hl = set(params.get("highlight", [len(lines) - 1]))
-    bg = _background(visual, W, H, params.get("variant", 1))
+    bg = _background(visual, W, H, params.get("variant", 1), params.get("bg_image"))
     d0 = ImageDraw.Draw(bg)
     size = 150
     while size > 70:

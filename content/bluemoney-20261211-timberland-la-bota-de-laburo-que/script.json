@@ -1,0 +1,181 @@
+{
+ "content_id": "bluemoney-20261211-timberland-la-bota-de-laburo-que",
+ "title": "Timberland: la bota de trabajo que la calle adoptó aunque la marca no quería",
+ "pillar": "historias",
+ "hook": "Una bota para laburar en el barro terminó en los pies de todo el rap de Nueva York.",
+ "hooks": [
+  "Una bota para laburar en el barro terminó en los pies de todo el rap de Nueva York.",
+  "La marca dijo que ese público no le servía. El público no le hizo caso.",
+  "¿Por qué a las Timberland les dicen Timbs?"
+ ],
+ "voice_direction": {
+  "1": "[intrigued]",
+  "2": "[casually]",
+  "3": "[storytelling]",
+  "4": "[amused]",
+  "5": "[seriously]",
+  "6": "[excited]",
+  "7": "[warmly]",
+  "cta": "[softly]"
+ },
+ "scenes": [
+  {
+   "id": 1,
+   "text": "Una bota para laburar en el barro terminó en los pies de todo el rap de Nueva York.",
+   "visual": {
+    "kind": "image",
+    "query": "Timberland boots",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Bota amarilla a pantalla completa.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Del barro",
+      "al rap."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 2,
+   "text": "La bota amarilla de Timberland salió en el setenta y tres. Pensada para trabajar.",
+   "visual": {
+    "kind": "motion",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "1973.",
+      "Bota de trabajo."
+     ],
+     "highlight": [
+      1
+     ]
+    },
+    "proposal": "Flyer."
+   }
+  },
+  {
+   "id": 3,
+   "text": "En los ochenta y noventa, el barrio la adoptó. Wu-Tang, Nas, Biggie, Tupac: todos con Timbs.",
+   "visual": {
+    "kind": "image",
+    "query": "Wu-Tang Clan",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Wu-Tang en vivo.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Wu-Tang. Nas.",
+      "Biggie. Tupac."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 4,
+   "text": "Hasta le decían la Air Jordan de las botas.",
+   "visual": {
+    "kind": "image",
+    "query": "Timberland yellow boot",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Detalle de la bota.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "La Air Jordan",
+      "de las botas."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 5,
+   "text": "Y en el noventa y tres, el dueño de la marca dijo en el New York Times que ese mercado no era sostenible.",
+   "visual": {
+    "kind": "image",
+    "query": "New York Times building",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Edificio del New York Times.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "1993.",
+      "\"No sostenible\"."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 6,
+   "text": "Hubo artistas que la dejaron, la marca cambió el discurso, y las ventas casi ni se movieron. La calle ya la había hecho suya.",
+   "visual": {
+    "kind": "image",
+    "query": "Brooklyn street",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Calle de Brooklyn.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "La calle",
+      "ya la había",
+      "hecho suya."
+     ],
+     "highlight": [
+      2
+     ]
+    }
+   }
+  },
+  {
+   "id": 7,
+   "text": "¿Una marca te tiene que querer para que vos la uses? Te leo.",
+   "visual": {
+    "kind": "motion",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "¿Una marca",
+      "te tiene",
+      "que querer?"
+     ],
+     "highlight": [
+      2
+     ]
+    },
+    "proposal": "Pregunta grande."
+   }
+  }
+ ],
+ "cta": "Esto es Bluemoney Culture.",
+ "caption": "La hicieron para trabajar. La calle la volvió uniforme. 🥾\n\nEn 1993 la marca dijo que ese público no era sostenible. El público no le hizo caso.\n\n¿Una marca te tiene que querer para que vos la uses? Te leo 👇",
+ "hashtags": [
+  "#Timberland",
+  "#Timbs",
+  "#90shiphop",
+  "#streetwearhistory"
+ ],
+ "sources": [
+  {
+   "title": "Timberland (company) – Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Timberland_(company)",
+   "claim": "Bota introducida en 1973; adoptada por el rap de NY (Wu-Tang, Mobb Deep, Nas, Tupac, Biggie); apodos Timbs y 'the Air Jordans of boots'; en 1993 Jeffrey Swartz dijo al NYT que el mercado urbano no era 'sustainable'; poco efecto en ventas"
+  }
+ ]
+}

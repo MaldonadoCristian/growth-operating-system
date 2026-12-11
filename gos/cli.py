@@ -136,6 +136,43 @@ def cmd_brands(a):
         print(f"{slug:<16} {b['name']:<22} pilares: {', '.join(p['id'] for p in b['pillars'])}")
 
 
+def cmd_approve_publish(a):
+    from gos.state import Item
+    if a.by.strip().lower() in {"system", "claude", "auto", ""}:
+        raise SystemExit("La aprobación para publicar tiene que ser de una persona.")
+    it = Item(a.id)
+    it.require("READY_FOR_REVIEW")
+    it.transition("PUBLISH_APPROVED", by=a.by, note="aprobado para publicar")
+    _print({"id": it.id, "state": it.state})
+
+
+def cmd_schedule(a):
+    from datetime import date
+    from gos.publish import calendar
+    cal = calendar.schedule(a.brand, a.ids, date.fromisoformat(a.start), a.at, a.every,
+                            tuple(a.platform or calendar.PLATFORMS))
+    _print(cal)
+
+
+def cmd_calendar(a):
+    from gos.publish import calendar
+    from gos.state import Item
+    for s in calendar.load(a.brand)["slots"]:
+        done = ", ".join(s.get("done") or {}) or "-"
+        print(f"{s['when']}  {Item(s['id']).state:<17} {s['mode']:<5} {','.join(s['platforms']):<17} hecho: {done:<17} {s['id']}")
+
+
+def cmd_publish(a):
+    from gos.publish.runner import publish_item
+    from gos.state import Item
+    _print(publish_item(Item(a.id), a.platform, a.mode, dry_run=not a.go))
+
+
+def cmd_publish_due(a):
+    from gos.publish.runner import run_due
+    _print(run_due(a.brand, dry_run=not a.go))
+
+
 def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="gos", description="Growth Operating System · Content Factory")
     sub = p.add_subparsers(dest="cmd", required=True)
@@ -186,6 +223,31 @@ def build_parser() -> argparse.ArgumentParser:
     u = sub.add_parser("usage", help="consumo de voz del mes")
     u.add_argument("--remote", action="store_true", help="consultar la suscripción en ElevenLabs")
     u.set_defaults(fn=cmd_usage)
+    apb = sub.add_parser("approve-publish", help="aprobación humana para publicar (después de revisar el video)")
+    apb.add_argument("id")
+    apb.add_argument("--by", required=True)
+    apb.set_defaults(fn=cmd_approve_publish)
+    sc = sub.add_parser("schedule", help="programar piezas en el calendario (una por día por defecto)")
+    sc.add_argument("--brand", required=True)
+    sc.add_argument("--start", required=True, help="AAAA-MM-DD")
+    sc.add_argument("--at", default="19:00", help="hora local HH:MM")
+    sc.add_argument("--every", type=int, default=1, help="cada cuántos días")
+    sc.add_argument("--platform", action="append", choices=["instagram", "tiktok"])
+    sc.add_argument("ids", nargs="+")
+    sc.set_defaults(fn=cmd_schedule)
+    ca = sub.add_parser("calendar", help="ver el calendario de publicación")
+    ca.add_argument("--brand", required=True)
+    ca.set_defaults(fn=cmd_calendar)
+    pu = sub.add_parser("publish", help="publicar una pieza (por defecto simula; --go publica en modo prueba)")
+    pu.add_argument("id")
+    pu.add_argument("--platform", required=True, choices=["instagram", "tiktok"])
+    pu.add_argument("--mode", default="test", choices=["test", "live"])
+    pu.add_argument("--go", action="store_true", help="publicar de verdad (si no, sólo simula)")
+    pu.set_defaults(fn=cmd_publish)
+    pd = sub.add_parser("publish-due", help="publicar lo que venció en el calendario (para cron)")
+    pd.add_argument("--brand", required=True)
+    pd.add_argument("--go", action="store_true")
+    pd.set_defaults(fn=cmd_publish_due)
     b = sub.add_parser("brands", help="listar marcas")
     b.set_defaults(fn=cmd_brands)
     return p
@@ -198,7 +260,8 @@ def main(argv: list[str] | None = None) -> int:
     except (BrandError, Exception) as exc:  # noqa: BLE001 - mensajes claros en la CLI
         from gos.state import StateError
         from gos.voice.providers import VoiceError
-        if isinstance(exc, (BrandError, StateError, VoiceError)):
+        from gos.publish.instagram import PublishError
+        if isinstance(exc, (BrandError, StateError, VoiceError, PublishError)):
             print(f"ERROR: {exc}", file=sys.stderr)
             return 1
         raise

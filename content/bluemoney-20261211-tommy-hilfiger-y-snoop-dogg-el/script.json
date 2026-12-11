@@ -1,0 +1,180 @@
+{
+ "content_id": "bluemoney-20261211-tommy-hilfiger-y-snoop-dogg-el",
+ "title": "Tommy Hilfiger: un buzo en la tele y la ropa de club se volvió de la calle",
+ "pillar": "historias",
+ "hook": "Una marca de ropa de club se agotó en Nueva York en un solo día.",
+ "hooks": [
+  "Una marca de ropa de club se agotó en Nueva York en un solo día. Por culpa de un rapero.",
+  "Snoop Dogg se puso un buzo en la tele y al otro día no quedaba ninguno.",
+  "¿Cómo la marca más preppy de Estados Unidos terminó vistiendo al rap?"
+ ],
+ "voice_direction": {
+  "1": "[intrigued]",
+  "2": "[casually]",
+  "3": "[storytelling]",
+  "4": "[amused]",
+  "5": "[seriously]",
+  "6": "[excited]",
+  "7": "[warmly]",
+  "cta": "[softly]"
+ },
+ "scenes": [
+  {
+   "id": 1,
+   "text": "Una marca de ropa de club se agotó en Nueva York en un solo día. Por culpa de un rapero.",
+   "visual": {
+    "kind": "image",
+    "query": "Tommy Hilfiger store",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Tienda Tommy Hilfiger.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Agotado",
+      "en un día."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 2,
+   "text": "Tommy Hilfiger era ropa preppy: colores de bandera, logo prolijo, look de universidad.",
+   "visual": {
+    "kind": "image",
+    "query": "Tommy Hilfiger logo",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Logo de bandera.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Ropa",
+      "preppy."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 3,
+   "text": "En los noventa, Snoop Dogg fue a Saturday Night Live con un buzo Tommy enorme.",
+   "visual": {
+    "kind": "image",
+    "query": "Snoop Dogg",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Snoop Dogg.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Snoop Dogg",
+      "en SNL."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 4,
+   "text": "Al día siguiente, ese buzo no se conseguía en ninguna tienda de Nueva York.",
+   "visual": {
+    "kind": "motion",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Al otro día:",
+      "agotado."
+     ],
+     "highlight": [
+      1
+     ]
+    },
+    "proposal": "Flyer: 'Al otro día: agotado.'"
+   }
+  },
+  {
+   "id": 5,
+   "text": "La marca entendió el mensaje: logos más grandes, talles más anchos, y raperos sentados en sus desfiles.",
+   "visual": {
+    "kind": "image",
+    "query": "Tommy Hilfiger fashion show",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Desfile.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Logos grandes.",
+      "Talles anchos."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 6,
+   "text": "En el noventa y siete, la cara de la marca ya era Aaliyah. El club había cambiado de dueño.",
+   "visual": {
+    "kind": "image",
+    "query": "Aaliyah",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Aaliyah.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "1997.",
+      "Aaliyah."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 7,
+   "text": "¿Qué prenda viste agotarse por un famoso? Te leo.",
+   "visual": {
+    "kind": "motion",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "¿Qué prenda",
+      "se agotó",
+      "por un famoso?"
+     ],
+     "highlight": [
+      2
+     ]
+    },
+    "proposal": "Pregunta grande."
+   }
+  }
+ ],
+ "cta": "Esto es Bluemoney Culture.",
+ "caption": "Un buzo en Saturday Night Live y al otro día no quedaba ninguno en Nueva York. 📺\n\nAsí la ropa de club se volvió ropa de la calle.\n\n¿Qué prenda viste agotarse por un famoso? Te leo 👇",
+ "hashtags": [
+  "#TommyHilfiger",
+  "#SnoopDogg",
+  "#90sfashion",
+  "#hiphopfashion"
+ ],
+ "sources": [
+  {
+   "title": "Tommy Hilfiger (company) – Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Tommy_Hilfiger_(company)",
+   "claim": "Snoop Dogg usó un buzo Hilfiger en SNL en los 90 y se agotó en tiendas de NYC al día siguiente; estilos amplios y logos grandes; Puff Daddy y Coolio en desfiles; Aaliyah vocera desde 1997"
+  }
+ ]
+}

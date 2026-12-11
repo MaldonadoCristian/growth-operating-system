@@ -1,0 +1,179 @@
+{
+ "content_id": "bluemoney-20261211-carhartt-del-ferrocarril-a-la",
+ "title": "Carhartt: ropa de ferroviarios que terminó en el rap y en Europa",
+ "pillar": "historias",
+ "hook": "La campera que usaban los obreros del ferrocarril hoy cuelga en tiendas de moda de toda Europa.",
+ "hooks": [
+  "La campera que usaban los obreros del ferrocarril hoy cuelga en tiendas de moda de toda Europa.",
+  "Ropa de laburo de mil ochocientos ochenta y nueve. Hoy, uniforme de la calle.",
+  "¿Cómo una marca de ropa de trabajo terminó en el rap?"
+ ],
+ "voice_direction": {
+  "1": "[intrigued]",
+  "2": "[casually]",
+  "3": "[storytelling]",
+  "4": "[amused]",
+  "5": "[seriously]",
+  "6": "[excited]",
+  "7": "[warmly]",
+  "cta": "[softly]"
+ },
+ "scenes": [
+  {
+   "id": 1,
+   "text": "La campera que usaban los obreros del ferrocarril hoy cuelga en tiendas de moda de toda Europa.",
+   "visual": {
+    "kind": "image",
+    "query": "Carhartt jacket",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Campera Carhartt.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Del ferrocarril",
+      "a Europa."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 2,
+   "text": "Carhartt nació en Detroit en mil ochocientos ochenta y nueve, para hacer ropa de trabajo.",
+   "visual": {
+    "kind": "motion",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Detroit,",
+      "1889."
+     ],
+     "highlight": [
+      1
+     ]
+    },
+    "proposal": "Flyer."
+   }
+  },
+  {
+   "id": 3,
+   "text": "Su público eran los ferroviarios: necesitaban ropa que no se rompiera.",
+   "visual": {
+    "kind": "image",
+    "query": "railroad workers historic",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Ferroviarios de época.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Ropa que",
+      "no se rompe."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 4,
+   "text": "Un siglo después, en el noventa, un sello de rap promocionó sus discos con camperas Carhartt.",
+   "visual": {
+    "kind": "image",
+    "query": "Detroit street",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Calle de Detroit.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "1990.",
+      "Rap."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 5,
+   "text": "Tupac y Dr. Dre la usaron. La ropa de laburo se volvió ropa de calle.",
+   "visual": {
+    "kind": "image",
+    "query": "Dr. Dre",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Dr. Dre.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Tupac.",
+      "Dr. Dre."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 6,
+   "text": "En el noventa y cuatro, una pareja consiguió la licencia para Europa y creó Carhartt WIP: Work in Progress.",
+   "visual": {
+    "kind": "image",
+    "query": "Carhartt WIP store",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Tienda Carhartt WIP.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "1994.",
+      "Carhartt WIP."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 7,
+   "text": "¿Ropa de trabajo o ropa de moda? Te leo.",
+   "visual": {
+    "kind": "motion",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "¿Trabajo",
+      "o moda?"
+     ],
+     "highlight": [
+      1
+     ]
+    },
+    "proposal": "Pregunta grande."
+   }
+  }
+ ],
+ "cta": "Esto es Bluemoney Culture.",
+ "caption": "Nació en 1889 para los ferroviarios de Detroit. Un siglo después la vestía el rap. 🧥\n\nY en 1994 llegó a Europa como Carhartt WIP.\n\n¿Ropa de trabajo o ropa de moda? Te leo 👇",
+ "hashtags": [
+  "#Carhartt",
+  "#CarharttWIP",
+  "#workwear",
+  "#streetwearhistory"
+ ],
+ "sources": [
+  {
+   "title": "Carhartt – Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Carhartt",
+   "claim": "Fundada en 1889 en Detroit por Hamilton Carhartt para trabajadores; foco en ferroviarios en los 1890; en 1990 Tommy Boy Records promocionó con camperas Carhartt; Tupac y Dr. Dre la usaron; licencia WIP para Europa en 1994"
+  }
+ ]
+}

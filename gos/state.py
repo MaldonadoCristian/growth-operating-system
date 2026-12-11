@@ -21,6 +21,8 @@ STATES = [
     "RENDERED",
     "QA_PASSED",
     "READY_FOR_REVIEW",
+    "PUBLISH_APPROVED",   # la persona aprobó publicar (tarjeta o `gos approve-publish`)
+    "PUBLISHED",          # publicado en al menos una plataforma (modo prueba o real)
 ]
 TERMINAL_OR_SIDE = ["QA_FAILED", "REJECTED"]
 

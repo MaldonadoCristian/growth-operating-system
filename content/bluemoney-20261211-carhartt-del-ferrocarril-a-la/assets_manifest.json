@@ -1,0 +1,84 @@
+[
+  {
+    "scene": 1,
+    "kind": "motion",
+    "file": "build/scene_01_1.motion.json",
+    "placeholder": false,
+    "fallback_for": "Carhartt jacket",
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 2,
+    "kind": "motion",
+    "file": "build/scene_02_1.motion.json",
+    "placeholder": false,
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 3,
+    "kind": "motion",
+    "file": "build/scene_03_1.motion.json",
+    "placeholder": false,
+    "fallback_for": "railroad workers historic",
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 4,
+    "kind": "motion",
+    "file": "build/scene_04_1.motion.json",
+    "placeholder": false,
+    "fallback_for": "Detroit street",
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 5,
+    "kind": "motion",
+    "file": "build/scene_05_1.motion.json",
+    "placeholder": false,
+    "fallback_for": "Dr. Dre",
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 6,
+    "kind": "motion",
+    "file": "build/scene_06_1.motion.json",
+    "placeholder": false,
+    "fallback_for": "Carhartt WIP store",
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 7,
+    "kind": "motion",
+    "file": "build/scene_07_1.motion.json",
+    "placeholder": false,
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  }
+]

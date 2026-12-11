@@ -34,11 +34,18 @@ def prepare(item: Item) -> dict[str, Any]:
     for old in [*build.glob("scene_*.jpg"), *build.glob("scene_*.motion.json")]:
         old.unlink()
     manifest: list[dict[str, Any]] = []
+    # Fotos de esta pieza para usar desenfocadas detrás de los textos animados (si la marca es fullbleed).
+    photos = [str(f) for lst in chosen.values() for f in (resolve_asset(brand, r) for r in lst) if f]
+    use_bg = vis.get("image_style") == "fullbleed" and photos
+
+    def motion_spec(m: dict, sid: int) -> dict:
+        return {**m, "bg_image": photos[sid % len(photos)]} if use_bg and m.get("type") == "kinetic" else m
+
     for scene in script.scenes:
         v = scene.visual
         if v.kind == "motion":   # se genera en el render con la duración exacta de la escena
             spec = item.path("build", f"scene_{scene.id:02d}_1.motion.json")
-            spec.write_text(json.dumps(v.motion, ensure_ascii=False), encoding="utf-8")
+            spec.write_text(json.dumps(motion_spec(v.motion, scene.id), ensure_ascii=False), encoding="utf-8")
             manifest.append({"scene": scene.id, "kind": v.kind, "file": str(spec.relative_to(item.dir)),
                              "placeholder": False, **OWN})
             continue
@@ -51,6 +58,12 @@ def prepare(item: Item) -> dict[str, Any]:
         sources = chosen.get(str(scene.id)) or ([v.asset] if v.asset else [])
         files = [(rel, resolve_asset(brand, rel)) for rel in sources]
         files = [(rel, f) for rel, f in files if f]
+        if not files and v.motion:   # sin foto con licencia: motion graphics de respaldo definido en el guion
+            spec = item.path("build", f"scene_{scene.id:02d}_1.motion.json")
+            spec.write_text(json.dumps(motion_spec(v.motion, scene.id), ensure_ascii=False), encoding="utf-8")
+            manifest.append({"scene": scene.id, "kind": "motion", "file": str(spec.relative_to(item.dir)),
+                             "placeholder": False, "fallback_for": v.query, **OWN})
+            continue
         if not files:
             out = build / f"scene_{scene.id:02d}_1.jpg"
             text_card(out, v.on_screen or "Imagen pendiente", vis, vid["width"], vid["height"], variant=scene.id,

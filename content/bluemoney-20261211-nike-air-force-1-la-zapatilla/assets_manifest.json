@@ -1,0 +1,90 @@
+[
+  {
+    "scene": 1,
+    "kind": "image",
+    "file": "build/scene_01_1.jpg",
+    "placeholder": false,
+    "origin": "assets/stock/nike-air-force-1-one-sneaker-boy-093f5386.jpg",
+    "source": "openverse/flickr",
+    "license": "CC BY 2.0",
+    "author": "vanes_hud",
+    "url": "https://www.flickr.com/photos/24844796@N02/20058180715",
+    "title": "Nike Air Force 1 One Sneaker boy",
+    "ai_generated": false,
+    "missing_license": false
+  },
+  {
+    "scene": 2,
+    "kind": "motion",
+    "file": "build/scene_02_1.motion.json",
+    "placeholder": false,
+    "fallback_for": "Air Force 1 high",
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 3,
+    "kind": "motion",
+    "file": "build/scene_03_1.motion.json",
+    "placeholder": false,
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 4,
+    "kind": "image",
+    "file": "build/scene_04_1.jpg",
+    "placeholder": false,
+    "origin": "assets/stock/harlem-125th-street-station-1407a45a.jpg",
+    "source": "openverse/flickr",
+    "license": "CC BY-SA 2.0",
+    "author": "wka",
+    "url": "https://www.flickr.com/photos/43675529@N00/507107702",
+    "title": "Harlem-125th Street Station",
+    "ai_generated": false,
+    "missing_license": false
+  },
+  {
+    "scene": 5,
+    "kind": "motion",
+    "file": "build/scene_05_1.motion.json",
+    "placeholder": false,
+    "fallback_for": "Nike Air Force 1 white sneakers",
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 6,
+    "kind": "image",
+    "file": "build/scene_06_1.jpg",
+    "placeholder": false,
+    "origin": "assets/stock/harlem-street-corner-c41cab0c.jpg",
+    "source": "openverse/flickr",
+    "license": "CC BY 2.0",
+    "author": "IN 30 MINUTES Guides",
+    "url": "https://www.flickr.com/photos/17213139@N00/6789442941",
+    "title": "Harlem street corner",
+    "ai_generated": false,
+    "missing_license": false
+  },
+  {
+    "scene": 7,
+    "kind": "motion",
+    "file": "build/scene_07_1.motion.json",
+    "placeholder": false,
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  }
+]

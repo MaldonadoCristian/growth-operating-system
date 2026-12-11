@@ -1,0 +1,185 @@
+{
+ "content_id": "bluemoney-20261211-run-dmc-y-adidas-la-publicidad",
+ "title": "Run-DMC y Adidas: la publicidad que ninguna agencia podía comprar",
+ "pillar": "historias",
+ "hook": "Tres pibes de Queens le hicieron a Adidas una publicidad que ninguna agencia podía comprar.",
+ "hooks": [
+  "Tres pibes de Queens le hicieron a Adidas una publicidad que ninguna agencia podía comprar. Y la hicieron gratis.",
+  "Miles de zapatillas en el aire en el Madison Square Garden. Y un ejecutivo de Adidas mirando.",
+  "¿Cómo un tema de rap terminó en el primer contrato entre una marca deportiva y un grupo musical?"
+ ],
+ "voice_direction": {
+  "1": "[intrigued]",
+  "2": "[casually]",
+  "3": "[storytelling]",
+  "4": "[amused]",
+  "5": "[seriously]",
+  "6": "[excited]",
+  "7": "[warmly]",
+  "cta": "[softly]"
+ },
+ "scenes": [
+  {
+   "id": 1,
+   "text": "Tres pibes de Queens le hicieron a Adidas una publicidad que ninguna agencia podía comprar. Y la hicieron gratis.",
+   "visual": {
+    "kind": "image",
+    "query": "Adidas Superstar",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Zapatillas Superstar a pantalla completa.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Publicidad",
+      "gratis."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 2,
+   "text": "Eran Run-DMC. Usaban las Superstar sin cordones, como se usaban en la calle.",
+   "visual": {
+    "kind": "image",
+    "query": "Run-DMC",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Foto de Run-DMC.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Superstar.",
+      "Sin cordones."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 3,
+   "text": "En el ochenta y seis sacaron un tema que se llamaba, literalmente, My Adidas.",
+   "visual": {
+    "kind": "motion",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "1986.",
+      "My Adidas."
+     ],
+     "highlight": [
+      1
+     ]
+    },
+    "proposal": "Flyer: '1986. My Adidas.'"
+   }
+  },
+  {
+   "id": 4,
+   "text": "Ese mismo año, en el Madison Square Garden, le pidieron al público que levantara sus zapatillas. Miles de Adidas en el aire.",
+   "visual": {
+    "kind": "image",
+    "query": "Madison Square Garden",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Madison Square Garden por fuera o lleno.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Madison Square",
+      "Garden."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 5,
+   "text": "Entre el público estaba un ejecutivo de Adidas. Lo vio y no lo dudó.",
+   "visual": {
+    "kind": "image",
+    "query": "Adidas trefoil logo store",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Logo trébol de Adidas.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Un ejecutivo",
+      "de Adidas."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 6,
+   "text": "Así nació el primer contrato entre una marca deportiva y un grupo musical. El rap le mostró a las marcas dónde estaba la calle.",
+   "visual": {
+    "kind": "image",
+    "query": "Run-DMC concert",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Run-DMC en vivo.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "El primer",
+      "contrato."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 7,
+   "text": "¿Qué zapatilla te recuerda a tu barrio? Te leo.",
+   "visual": {
+    "kind": "motion",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "¿Qué zapatilla",
+      "te recuerda",
+      "a tu barrio?"
+     ],
+     "highlight": [
+      2
+     ]
+    },
+    "proposal": "Pregunta grande."
+   }
+  }
+ ],
+ "cta": "Esto es Bluemoney Culture.",
+ "caption": "Tres pibes de Queens, unas Superstar sin cordones y un estadio entero levantando zapatillas. 👟\n\nAsí nació el primer contrato entre una marca deportiva y un grupo musical.\n\n¿Qué zapatilla te recuerda a tu barrio? Te leo 👇",
+ "hashtags": [
+  "#RunDMC",
+  "#Adidas",
+  "#Superstar",
+  "#hiphopculture"
+ ],
+ "sources": [
+  {
+   "title": "My Adidas – Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/My_Adidas",
+   "claim": "Tema de 1986; concierto en Madison Square Garden (19/7/1986) con el público levantando sus Adidas frente al ejecutivo Angelo Anastasio; primer contrato entre un artista musical y una marca deportiva"
+  },
+  {
+   "title": "Run-DMC – Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Run-DMC",
+   "claim": "Grupo de Hollis, Queens; usaban Adidas sin cordones"
+  }
+ ]
+}

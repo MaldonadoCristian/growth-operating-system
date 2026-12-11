@@ -1,0 +1,111 @@
+{
+  "id": "bluemoney-20261211-run-dmc-y-adidas-la-publicidad",
+  "brand": "bluemoney",
+  "topic": "Run-DMC y Adidas: la publicidad que nadie pagó",
+  "pillar": "historias",
+  "notes": "Serie tono bogoclassics (7 videos)",
+  "topic_key": "6a4a3731719b45e0",
+  "state": "READY_FOR_REVIEW",
+  "created_at": "2026-12-11T19:22:39+00:00",
+  "history": [
+    {
+      "at": "2026-12-11T19:22:39+00:00",
+      "state": "BRIEF",
+      "by": "system",
+      "note": "creado"
+    },
+    {
+      "at": "2026-12-11T19:22:46+00:00",
+      "state": "SCRIPT_DRAFT",
+      "by": "system",
+      "note": "guion validado, esperando aprobación humana"
+    },
+    {
+      "at": "2026-12-11T19:24:29+00:00",
+      "state": "SCRIPT_APPROVED",
+      "by": "Cristian Maldonado (tarjeta de decisión 11/12 19:23Z, serie de 7)",
+      "note": "guion aprobado"
+    },
+    {
+      "at": "2026-12-11T19:25:32+00:00",
+      "state": "VOICED",
+      "by": "system",
+      "note": "narración importada (ElevenLabs)"
+    },
+    {
+      "at": "2026-12-11T19:49:59+00:00",
+      "state": "ASSETS_READY",
+      "by": "system",
+      "note": "{\"images\": 7, \"placeholders\": 0, \"missing_licenses\": 0}"
+    },
+    {
+      "at": "2026-12-11T19:52:17+00:00",
+      "state": "RENDERED",
+      "by": "system",
+      "note": "43.2 s"
+    },
+    {
+      "at": "2026-12-11T19:52:21+00:00",
+      "state": "QA_PASSED",
+      "by": "system",
+      "note": "0 fallas, 0 avisos"
+    },
+    {
+      "at": "2026-12-11T19:52:21+00:00",
+      "state": "READY_FOR_REVIEW",
+      "by": "system",
+      "note": "listo para revisión humana; no se publica automáticamente"
+    },
+    {
+      "at": "2026-12-11T19:54:51+00:00",
+      "state": "ASSETS_READY",
+      "by": "system",
+      "note": "{\"images\": 7, \"placeholders\": 0, \"missing_licenses\": 0}"
+    },
+    {
+      "at": "2026-12-11T19:57:20+00:00",
+      "state": "RENDERED",
+      "by": "system",
+      "note": "43.2 s"
+    },
+    {
+      "at": "2026-12-11T19:57:24+00:00",
+      "state": "QA_PASSED",
+      "by": "system",
+      "note": "0 fallas, 0 avisos"
+    },
+    {
+      "at": "2026-12-11T19:57:24+00:00",
+      "state": "READY_FOR_REVIEW",
+      "by": "system",
+      "note": "listo para revisión humana; no se publica automáticamente"
+    }
+  ],
+  "artifacts": {
+    "video": {
+      "file": "/home/user/growth-operating-system/output/bluemoney-20261211-run-dmc-y-adidas-la-publicidad.mp4",
+      "duration": 43.2,
+      "segments": 8,
+      "music": "assets/music/gos_ambient_pulse.m4a"
+    }
+  },
+  "script": {
+    "hash": "10689085dcf33641a4709f26f994b71c45f2c5b98dbc8b26b19104434e326a5e",
+    "estimated_seconds": 49.8,
+    "words": 119,
+    "characters": 665
+  },
+  "approval": {
+    "hash": "10689085dcf33641a4709f26f994b71c45f2c5b98dbc8b26b19104434e326a5e",
+    "by": "Cristian Maldonado (tarjeta de decisión 11/12 19:23Z, serie de 7)"
+  },
+  "voice": {
+    "provider": "elevenlabs-import",
+    "approved_hash": "10689085dcf33641a4709f26f994b71c45f2c5b98dbc8b26b19104434e326a5e",
+    "timing_source": "transcript",
+    "chars": 665,
+    "billed_chars": 376,
+    "publishable": true,
+    "duration": 40.99
+  }
+}

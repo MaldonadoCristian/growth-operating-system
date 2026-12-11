@@ -1,0 +1,52 @@
+brand: bluemoney
+timezone: America/Buenos_Aires
+slots:
+- id: bluemoney-20261211-polo-ralph-lauren-y-los-lo-lifes-v2
+  when: 2026-12-14 19:00
+  platforms:
+  - instagram
+  - tiktok
+  mode: test
+  done: {}
+- id: bluemoney-20261211-run-dmc-y-adidas-la-publicidad
+  when: 2026-12-15 19:00
+  platforms:
+  - instagram
+  - tiktok
+  mode: test
+  done: {}
+- id: bluemoney-20261211-nike-air-force-1-la-zapatilla
+  when: 2026-12-16 19:00
+  platforms:
+  - instagram
+  - tiktok
+  mode: test
+  done: {}
+- id: bluemoney-20261211-tommy-hilfiger-y-snoop-dogg-el
+  when: 2026-12-17 19:00
+  platforms:
+  - instagram
+  - tiktok
+  mode: test
+  done: {}
+- id: bluemoney-20261211-timberland-la-bota-de-laburo-que
+  when: 2026-12-18 19:00
+  platforms:
+  - instagram
+  - tiktok
+  mode: test
+  done: {}
+- id: bluemoney-20261211-stussy-la-firma-con-fibron-que
+  when: 2026-12-19 19:00
+  platforms:
+  - instagram
+  - tiktok
+  mode: test
+  done: {}
+- id: bluemoney-20261211-carhartt-del-ferrocarril-a-la
+  when: 2026-12-20 19:00
+  platforms:
+  - instagram
+  - tiktok
+  mode: test
+  done: {}

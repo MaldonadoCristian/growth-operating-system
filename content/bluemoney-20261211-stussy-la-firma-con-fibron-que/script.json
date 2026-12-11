@@ -1,0 +1,180 @@
+{
+ "content_id": "bluemoney-20261211-stussy-la-firma-con-fibron-que",
+ "title": "Stüssy: una firma con marcador en una tabla de surf",
+ "pillar": "historias",
+ "hook": "Uno de los logos más famosos del streetwear empezó como una firma con fibrón.",
+ "hooks": [
+  "Uno de los logos más famosos del streetwear empezó como una firma con fibrón.",
+  "No tenía tienda: vendía remeras desde el auto.",
+  "¿Cómo una tabla de surf terminó siendo una marca de culto?"
+ ],
+ "voice_direction": {
+  "1": "[intrigued]",
+  "2": "[casually]",
+  "3": "[storytelling]",
+  "4": "[amused]",
+  "5": "[seriously]",
+  "6": "[excited]",
+  "7": "[warmly]",
+  "cta": "[softly]"
+ },
+ "scenes": [
+  {
+   "id": 1,
+   "text": "Uno de los logos más famosos del streetwear empezó como una firma con fibrón.",
+   "visual": {
+    "kind": "image",
+    "query": "Stussy store",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Tienda Stüssy.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Una firma",
+      "con fibrón."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 2,
+   "text": "Shawn Stussy hacía tablas de surf en California, a mano.",
+   "visual": {
+    "kind": "image",
+    "query": "surfboard shaping",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Tablas de surf.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Tablas de surf.",
+      "A mano."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 3,
+   "text": "Y en cada tabla firmaba su apellido con un marcador grueso.",
+   "visual": {
+    "kind": "motion",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Una firma.",
+      "Un marcador."
+     ],
+     "highlight": [
+      1
+     ]
+    },
+    "proposal": "Flyer."
+   }
+  },
+  {
+   "id": 4,
+   "text": "A principios de los ochenta, puso esa firma en remeras, shorts y gorras.",
+   "visual": {
+    "kind": "image",
+    "query": "Stussy t-shirt",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Remera Stüssy.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Remeras.",
+      "Shorts. Gorras."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 5,
+   "text": "Y las vendía desde el auto, en Laguna Beach.",
+   "visual": {
+    "kind": "image",
+    "query": "Laguna Beach",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Laguna Beach.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Desde el auto.",
+      "Laguna Beach."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 6,
+   "text": "Sin desfiles ni publicidad: una firma, un auto y la gente correcta. Así arrancó una de las marcas que inventaron el streetwear.",
+   "visual": {
+    "kind": "image",
+    "query": "Stussy",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Logo Stüssy en tienda o ropa.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Sin desfiles.",
+      "Sin publicidad."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 7,
+   "text": "¿Qué marca chica de tu ciudad merece ser gigante? Te leo.",
+   "visual": {
+    "kind": "motion",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "¿Qué marca chica",
+      "merece",
+      "ser gigante?"
+     ],
+     "highlight": [
+      2
+     ]
+    },
+    "proposal": "Pregunta grande."
+   }
+  }
+ ],
+ "cta": "Esto es Bluemoney Culture.",
+ "caption": "Una firma con marcador en una tabla de surf. Remeras vendidas desde el auto en Laguna Beach. 🏄\n\nAsí arrancó una de las marcas que inventaron el streetwear.\n\n¿Qué marca chica de tu ciudad merece ser gigante? Te leo 👇",
+ "hashtags": [
+  "#Stussy",
+  "#streetwear",
+  "#surfculture",
+  "#brandhistory"
+ ],
+ "sources": [
+  {
+   "title": "Stüssy – Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/St%C3%BCssy",
+   "claim": "Shawn Stussy fabricaba tablas de surf en California y firmaba su apellido con marcador; a principios de los 80 lo pasó a remeras, shorts y gorras que vendía desde su auto en Laguna Beach"
+  }
+ ]
+}

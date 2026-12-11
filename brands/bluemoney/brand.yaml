@@ -92,6 +92,35 @@ voice:
     Snow Beach: Snóu Bich
     Bluemoney: Blumóni
     Culture: Cúlchur
+    Run-DMC: Ran-Diemsí
+    My Adidas: Mai Adidas
+    Madison Square Garden: Mádison Scuer Garden
+    Queens: Cuins
+    Superstar: Súperstar
+    Nike: Náik
+    Air Force: Er Fors
+    Harlem: Járlem
+    Uptowns: Áptauns
+    Tommy Hilfiger: Tómi Jílfiguer
+    Tommy: Tómi
+    Snoop Dogg: Snup Dog
+    Saturday Night Live: Sáturdei Nait Laif
+    Aaliyah: Alíya
+    preppy: prépi
+    Timberland: Tímberland
+    Timbs: Tims
+    Biggie: Bígui
+    Tupac: Túpac
+    Air Jordan: Er Yórdan
+    New York Times: Niu Iork Taims
+    Shawn Stussy: Shon Stúsi
+    Laguna Beach: Laguna Bich
+    streetwear: strítuer
+    Carhartt: Cárjart
+    Detroit: Ditróit
+    Dr. Dre: Dóctor Dre
+    Work in Progress: Uork in Prógres
+    WIP: Uip
     country: cáuntri
 visual:
   palette: {primary: "#0B3D91", secondary: "#0A0A0A", accent: "#F5C400", text: "#FFFFFF"}
@@ -109,6 +138,6 @@ music:
   volume_db: -21
   duck: true
 images:
-  providers: [wikimedia, openverse]        # pexels cuando haya PEXELS_API_KEY
+  providers: [openverse, wikimedia]        # pexels cuando haya PEXELS_API_KEY
   allowed_licenses: [cc0, public domain, pd, cc by, cc by-sa]   # nada NC/ND ni fair use
 video: {width: 1080, height: 1920, fps: 30, min_seconds: 30, max_seconds: 75}

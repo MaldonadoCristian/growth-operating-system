@@ -1,0 +1,88 @@
+[
+  {
+    "scene": 1,
+    "kind": "image",
+    "file": "build/scene_01_1.jpg",
+    "placeholder": false,
+    "origin": "assets/stock/adidas-superstar-ii-pt-def-jam-redman-84b6caf2.jpg",
+    "source": "openverse/flickr",
+    "license": "CC BY-SA 2.0",
+    "author": "achimh",
+    "url": "https://www.flickr.com/photos/8599338@N04/4521300918",
+    "title": "adidas Superstar II PT (Def Jam) Redman",
+    "ai_generated": false,
+    "missing_license": false
+  },
+  {
+    "scene": 2,
+    "kind": "image",
+    "file": "build/scene_02_1.jpg",
+    "placeholder": false,
+    "origin": "assets/stock/run-dmc-raising-hell-released-may-27-198-ce9f5837.jpg",
+    "source": "openverse/flickr",
+    "license": "CC BY 2.0",
+    "author": "Howdy, I'm HMK",
+    "url": "https://www.flickr.com/photos/48889115061@N01/51271707607",
+    "title": "Run DMC : Raising Hell : Released May 27, 1986",
+    "ai_generated": false,
+    "missing_license": false
+  },
+  {
+    "scene": 3,
+    "kind": "motion",
+    "file": "build/scene_03_1.motion.json",
+    "placeholder": false,
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 4,
+    "kind": "motion",
+    "file": "build/scene_04_1.motion.json",
+    "placeholder": false,
+    "fallback_for": "Madison Square Garden",
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 5,
+    "kind": "motion",
+    "file": "build/scene_05_1.motion.json",
+    "placeholder": false,
+    "fallback_for": "Adidas trefoil logo store",
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 6,
+    "kind": "motion",
+    "file": "build/scene_06_1.motion.json",
+    "placeholder": false,
+    "fallback_for": "Run-DMC concert",
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  },
+  {
+    "scene": 7,
+    "kind": "motion",
+    "file": "build/scene_07_1.motion.json",
+    "placeholder": false,
+    "source": "GOS (generado)",
+    "license": "propio",
+    "author": "GOS",
+    "url": "",
+    "ai_generated": false
+  }
+]

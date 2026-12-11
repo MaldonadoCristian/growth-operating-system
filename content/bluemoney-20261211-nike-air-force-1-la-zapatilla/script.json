@@ -1,0 +1,180 @@
+{
+ "content_id": "bluemoney-20261211-nike-air-force-1-la-zapatilla",
+ "title": "Air Force 1: Nike la discontinuó, Harlem la hizo eterna",
+ "pillar": "historias",
+ "hook": "Nike la sacó del mercado a los dos años.",
+ "hooks": [
+  "Nike la sacó del mercado a los dos años. La calle la trajo de vuelta.",
+  "La zapatilla que Nike discontinuó y Harlem bautizó.",
+  "¿Por qué a las Air Force 1 les dicen Uptowns?"
+ ],
+ "voice_direction": {
+  "1": "[intrigued]",
+  "2": "[casually]",
+  "3": "[storytelling]",
+  "4": "[amused]",
+  "5": "[seriously]",
+  "6": "[excited]",
+  "7": "[warmly]",
+  "cta": "[softly]"
+ },
+ "scenes": [
+  {
+   "id": 1,
+   "text": "Nike la sacó del mercado a los dos años. La calle la trajo de vuelta.",
+   "visual": {
+    "kind": "image",
+    "query": "Nike Air Force 1",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Air Force 1 blancas a pantalla completa.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Discontinuada.",
+      "Y volvió."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 2,
+   "text": "La Air Force 1 salió en el ochenta y dos. Una zapatilla de básquet, pesada, blanca, de caña alta.",
+   "visual": {
+    "kind": "image",
+    "query": "Air Force 1 high",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Modelo de caña alta.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Air Force 1.",
+      "1982."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 3,
+   "text": "En el ochenta y cuatro, Nike la discontinuó.",
+   "visual": {
+    "kind": "motion",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "1984.",
+      "Discontinuada."
+     ],
+     "highlight": [
+      1
+     ]
+    },
+    "proposal": "Flyer: '1984. Discontinuada.'"
+   }
+  },
+  {
+   "id": 4,
+   "text": "Pero en Harlem ya era otra cosa. Tanto que le pusieron apodo: las Uptowns.",
+   "visual": {
+    "kind": "image",
+    "query": "Harlem 125th Street",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Calle 125 de Harlem.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Harlem:",
+      "Uptowns."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 5,
+   "text": "En el ochenta y seis volvió a fabricarse. Y nunca más se fue.",
+   "visual": {
+    "kind": "image",
+    "query": "Nike Air Force 1 white sneakers",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "AF1 en uso, gastadas.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "1986.",
+      "Vuelve."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 6,
+   "text": "Hoy la ves en todos lados, pero el apodo sigue diciendo de dónde viene: de Harlem.",
+   "visual": {
+    "kind": "image",
+    "query": "Harlem street",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "Harlem, gente en la calle.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Uptowns.",
+      "De Harlem."
+     ],
+     "highlight": [
+      1
+     ]
+    }
+   }
+  },
+  {
+   "id": 7,
+   "text": "¿Blancas impecables o gastadas con historia? Te leo.",
+   "visual": {
+    "kind": "motion",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "¿Impecables",
+      "o gastadas",
+      "con historia?"
+     ],
+     "highlight": [
+      2
+     ]
+    },
+    "proposal": "Pregunta grande."
+   }
+  }
+ ],
+ "cta": "Esto es Bluemoney Culture.",
+ "caption": "Nike la discontinuó en 1984. En Harlem ya le habían puesto apodo: Uptowns. 🤍\n\nVolvió en 1986 y nunca más se fue.\n\n¿Blancas impecables o gastadas con historia? Te leo 👇",
+ "hashtags": [
+  "#AirForce1",
+  "#Nike",
+  "#Uptowns",
+  "#sneakerhistory"
+ ],
+ "sources": [
+  {
+   "title": "Nike Air Force 1 – Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Nike_Air_Force_1",
+   "claim": "Diseñada por Bruce Kilgore en 1982; discontinuada en 1984 y reintroducida en 1986; apodo 'Uptowns' por su popularidad en Harlem"
+  }
+ ]
+}

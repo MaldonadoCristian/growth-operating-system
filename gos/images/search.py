@@ -51,7 +51,7 @@ def search_openverse(query: str, limit: int = 20) -> list[dict[str, Any]]:
     for it in r.json().get("results", []):
         lic = (it.get("license") or "").lower()
         host = urlparse(it.get("url") or "").hostname or ""
-        if lic not in ALLOWED or host not in DOWNLOAD_HOSTS:
+        if lic not in ALLOWED:      # el host original no importa: bajamos por el proxy de Openverse
             continue
         w, h = it.get("width") or 0, it.get("height") or 0
         if w and h and min(w, h) < 700:
@@ -88,7 +88,7 @@ def search_wikimedia(query: str, limit: int = 20) -> list[dict[str, Any]]:
     r = requests.get(COMMONS, params={
         "action": "query", "format": "json", "generator": "search", "gsrnamespace": 6, "gsrlimit": limit,
         "gsrsearch": f"{query} filetype:bitmap", "prop": "imageinfo", "iiprop": "url|size|mime|extmetadata",
-        "iiurlwidth": 1920}, headers=headers, timeout=40)
+        "iiurlwidth": 1280}, headers=headers, timeout=40)
     if r.status_code != 200:
         raise ImageSearchError(f"Wikimedia respondió {r.status_code}: {r.text[:160]}")
     out = []
@@ -128,16 +128,36 @@ def search(query: str, providers: list[str] | None = None) -> list[dict[str, Any
     return []
 
 
+def allowed_url(url: str) -> str:
+    """thumb.wikimedia.org no está permitido en la red de la nube: usar upload.wikimedia.org con un ancho
+    estándar (1280px) que Wikimedia cachea, para no disparar el límite de 'robot policy'."""
+    url = url.split("?")[0].replace("https://thumb.wikimedia.org/", "https://upload.wikimedia.org/")
+    return re.sub(r"/(\d+)px-", "/1280px-", url)
+
+
 def download(candidate: dict[str, Any], dest_dir: Path) -> Path:
     import requests
 
-    ext = Path(urlparse(candidate["url"]).path).suffix.lower() or ".jpg"
+    orig_url = candidate["url"]
+    if candidate.get("provider") == "openverse" and candidate.get("id"):
+        # Flickr y Wikimedia limitan a la IP de la nube; Openverse sirve la imagen (hasta ~1024 px) por su API.
+        url = f"https://api.openverse.org/v1/images/{candidate['id']}/thumb/?full_size=true&compressed=false"
+    else:
+        url = allowed_url(orig_url)
+    candidate = {**candidate, "url": url, "orig_url": orig_url}
+
+    ext = Path(urlparse(candidate.get("orig_url") or candidate["url"]).path).suffix.lower() or ".jpg"
     if ext not in {".jpg", ".jpeg", ".png", ".webp"}:
         raise ImageSearchError(f"Formato no soportado: {ext}")
     name = re.sub(r"[^a-z0-9]+", "-", candidate["title"].lower())[:40].strip("-") or "imagen"
     path = dest_dir / f"{name}-{hashlib.sha1(candidate['url'].encode()).hexdigest()[:8]}{ext}"
     if not path.exists():
-        r = requests.get(candidate["url"], headers={"User-Agent": UA}, timeout=60)
+        r = None
+        for attempt in range(4):     # upload.wikimedia.org devuelve 429 seguido: reintentar con pausa
+            r = requests.get(candidate["url"], headers={"User-Agent": UA}, timeout=60)
+            if r.status_code != 429:
+                break
+            time.sleep(20 * (attempt + 1))
         if r.status_code != 200 or not r.headers.get("content-type", "").startswith("image/"):
             raise ImageSearchError(f"No pude descargar {candidate['url']} ({r.status_code})")
         dest_dir.mkdir(parents=True, exist_ok=True)
