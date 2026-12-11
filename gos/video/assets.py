@@ -7,6 +7,7 @@ from typing import Any
 
 import yaml
 
+from gos import config
 from gos.brands import load_brand, resolve_asset
 from gos.images.search import credit_line
 from gos.images.select import load_visuals
@@ -58,6 +59,28 @@ def prepare(item: Item) -> dict[str, Any]:
         sources = chosen.get(str(scene.id)) or ([v.asset] if v.asset else [])
         files = [(rel, resolve_asset(brand, rel)) for rel in sources]
         files = [(rel, f) for rel, f in files if f]
+        if v.motion.get("type") == "cutout" and files:   # producto recortado sobre color de marca
+            from gos.video.motion import make_cutout
+            cut = make_cutout(str(files[0][1]), config.CACHE_DIR / "cutouts")
+            if cut:
+                spec = item.path("build", f"scene_{scene.id:02d}_1.motion.json")
+                spec.write_text(json.dumps({**v.motion, "cutout": str(cut)}, ensure_ascii=False), encoding="utf-8")
+                rel = files[0][0]
+                lic = lic_db.get(Path(rel).name, {})
+                manifest.append({"scene": scene.id, "kind": "motion", "file": str(spec.relative_to(item.dir)),
+                                 "placeholder": False, "origin": rel,
+                                 **{key: lic.get(key, "") for key in ("source", "license", "author", "url", "title")},
+                                 "ai_generated": False, "missing_license": not lic.get("license")})
+                continue
+        if v.motion.get("type") == "cutout":
+            v = v.model_copy(update={"motion": {"type": "kinetic", "lines": v.motion.get("lines", []),
+                                                "highlight": v.motion.get("highlight", [1])}} if not files else
+                             {"motion": {}})
+        if v.motion.get("type") == "compare" and not files:
+            v = v.model_copy(update={"motion": {"type": "kinetic", "lines": v.motion.get("fallback_lines") or
+                                                [x for x in v.motion.get("labels", [])], "highlight": [1]}})
+        if v.motion.get("type") == "compare" and len(files) == 1:
+            v = v.model_copy(update={"motion": {}})
         if not files and v.motion:   # sin foto con licencia: motion graphics de respaldo definido en el guion
             spec = item.path("build", f"scene_{scene.id:02d}_1.motion.json")
             spec.write_text(json.dumps(motion_spec(v.motion, scene.id), ensure_ascii=False), encoding="utf-8")
@@ -70,6 +93,18 @@ def prepare(item: Item) -> dict[str, Any]:
                       label=f"PLACEHOLDER - IMAGEN PENDIENTE: {v.query[:110]}")
             manifest.append({"scene": scene.id, "kind": v.kind, "file": str(out.relative_to(item.dir)),
                              "placeholder": True, "query": v.query, **OWN})
+            continue
+        if v.motion.get("type") == "compare" and len(files) >= 2:   # antes / ahora del producto
+            spec = item.path("build", f"scene_{scene.id:02d}_1.motion.json")
+            spec.write_text(json.dumps({**v.motion, "images": [str(f) for _, f in files[:2]]}, ensure_ascii=False),
+                            encoding="utf-8")
+            for rel, _ in files[:2]:
+                lic = lic_db.get(Path(rel).name, {})
+                manifest.append({"scene": scene.id, "kind": "motion", "file": str(spec.relative_to(item.dir)),
+                                 "placeholder": False, "origin": rel,
+                                 **{key: lic.get(key, "") for key in ("source", "license", "author", "url", "title")},
+                                 "ai_generated": bool(lic.get("ai_generated", False)),
+                                 "missing_license": not lic.get("license")})
             continue
         for k, (rel, src) in enumerate(files, 1):
             lic = lic_db.get(Path(rel).name, {})

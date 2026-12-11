@@ -24,6 +24,14 @@ description: Escribe guiones documentales/editoriales de 30 a 75 segundos para R
 4. **Cierre con sentido**: por qué le importa a la audiencia de la marca.
 5. **CTA** de `brand.yaml` (cta.default o una variante).
 
+## Visuales: el producto primero (Bluemoney)
+- Al menos 3 escenas muestran el modelo del que se habla (zapatilla, prenda, logo), no sólo lugares o personas.
+- `visual.motion.type: cutout` = producto recortado sobre color de marca con el nombre del modelo (`lines`).
+- `visual.kind: image` + `images: 2` + `motion.type: compare` = antes / ahora (`labels`, `fallback_lines`).
+- Toda escena `image` lleva un `motion` de respaldo por si no hay foto con licencia.
+- Tono bogoclassics: narrador cercano, 1ra persona, sin susurros ([whispers] prohibido); nombres en inglés
+  pronunciados en argentino vía `voice.pronunciations` (misma cantidad de palabras).
+
 ## Escribir para la voz
 - Frases de 8 a 16 palabras. Una idea por frase. Nada de paréntesis, siglas raras ni emojis.
 - Números como se dicen: "en los sesenta", "mil novecientos sesenta y cuatro" si suena mejor que "1964".

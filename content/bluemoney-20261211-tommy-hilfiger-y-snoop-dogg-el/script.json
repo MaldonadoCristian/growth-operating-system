@@ -24,15 +24,15 @@
    "text": "Una marca de ropa de club se agotó en Nueva York en un solo día. Por culpa de un rapero.",
    "visual": {
     "kind": "image",
-    "query": "Tommy Hilfiger store",
+    "query": "Tommy Hilfiger sweatshirt logo",
     "images": 1,
     "on_screen": "",
-    "proposal": "Tienda Tommy Hilfiger.",
+    "proposal": "Buzo Tommy con logo grande.",
     "motion": {
-     "type": "kinetic",
+     "type": "cutout",
      "lines": [
-      "Agotado",
-      "en un día."
+      "Tommy",
+      "Hilfiger."
      ],
      "highlight": [
       1
@@ -45,10 +45,10 @@
    "text": "Tommy Hilfiger era ropa preppy: colores de bandera, logo prolijo, look de universidad.",
    "visual": {
     "kind": "image",
-    "query": "Tommy Hilfiger logo",
-    "images": 1,
+    "query": "Tommy Hilfiger flag logo",
+    "images": 2,
     "on_screen": "",
-    "proposal": "Logo de bandera.",
+    "proposal": "Logo bandera roja, blanca y azul.",
     "motion": {
      "type": "kinetic",
      "lines": [
@@ -105,18 +105,19 @@
    "text": "La marca entendió el mensaje: logos más grandes, talles más anchos, y raperos sentados en sus desfiles.",
    "visual": {
     "kind": "image",
-    "query": "Tommy Hilfiger fashion show",
-    "images": 1,
+    "query": "Tommy Hilfiger vintage 90s",
+    "images": 2,
     "on_screen": "",
-    "proposal": "Desfile.",
+    "proposal": "Del logo prolijo al logo gigante de los 90.",
     "motion": {
-     "type": "kinetic",
-     "lines": [
+     "type": "compare",
+     "labels": [
+      "Logo chico",
+      "Logo gigante"
+     ],
+     "fallback_lines": [
       "Logos grandes.",
       "Talles anchos."
-     ],
-     "highlight": [
-      1
      ]
     }
    }

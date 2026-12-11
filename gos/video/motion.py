@@ -211,7 +211,97 @@ def timeline(params: dict, visual: dict, W: int, H: int) -> Callable[[float, flo
     return frame
 
 
-TYPES = {"kinetic": kinetic, "counter": counter, "swatches": swatches, "list": word_list, "timeline": timeline}
+def compare(params: dict, visual: dict, W: int, H: int) -> Callable[[float, float], Image.Image]:
+    """Antes / ahora: dos fotos del producto apiladas, entran deslizando, con etiqueta cada una."""
+    from PIL import ImageOps
+    imgs = params.get("images") or []
+    labels = params.get("labels") or ["Antes", "Ahora"]
+    gap = 14
+    ph = (H - gap) // 2
+    tiles = [ImageOps.fit(Image.open(f).convert("RGB"), (W, ph), Image.LANCZOS, centering=(0.5, 0.4)) for f in imgs[:2]]
+    bg = Image.new("RGB", (W, H), _rgb(visual["palette"]["secondary"]))
+    lf = _font(visual["font_title"], 64)
+    acc, txt = _rgb(visual["palette"]["accent"]), _rgb(visual["palette"]["secondary"])
+
+    def frame(t: float, dur: float) -> Image.Image:
+        img = bg.copy()
+        for k, tile in enumerate(tiles):
+            p = ease_out(min(1.0, max(0.0, (t - 0.25 * k) / 0.55)))
+            dx = int((1 - p) * W * (-1 if k == 0 else 1))
+            y = 0 if k == 0 else ph + gap
+            img.paste(tile, (dx, y))
+            lab = (labels[k] if k < len(labels) else "").upper()
+            if lab and p > 0.6:
+                d = ImageDraw.Draw(img)
+                tw = d.textlength(lab, font=lf)
+                ly = y + (40 if k == 0 else ph - 150)
+                d.rectangle([60, ly, 60 + tw + 48, ly + 96], fill=acc)
+                d.text((84, ly + 12), lab, font=lf, fill=txt)
+        return img
+    return frame
+
+
+def cutout(params: dict, visual: dict, W: int, H: int) -> Callable[[float, float], Image.Image]:
+    """Producto recortado (sin fondo) sobre el color de la marca, flotando, con el nombre del modelo en grande."""
+    prod = Image.open(params["cutout"]).convert("RGBA")
+    bbox = prod.getbbox()
+    if bbox:
+        prod = prod.crop(bbox)
+    sc = min(W * 0.86 / prod.width, H * 0.46 / prod.height)
+    prod = prod.resize((max(1, int(prod.width * sc)), max(1, int(prod.height * sc))), Image.LANCZOS)
+    shadow = Image.new("RGBA", prod.size, (0, 0, 0, 0))
+    shadow.putalpha(prod.getchannel("A").point(lambda a: int(a * 0.55)))
+    shadow = shadow.filter(ImageFilter.GaussianBlur(28))
+    bg = _background(visual, W, H, params.get("variant", 2))
+    lines: list[str] = params.get("lines") or []
+    hl = set(params.get("highlight", [len(lines) - 1]))
+    acc, txt = _rgb(visual["palette"]["accent"]), _rgb(visual["palette"]["text"])
+    size = 150
+    while size > 70:
+        f = _font(visual["font_title"], size)
+        if all(ImageDraw.Draw(bg).textlength(l.upper(), font=f) <= W * 0.84 for l in lines):
+            break
+        size -= 6
+    f = _font(visual["font_title"], size)
+
+    def frame(t: float, dur: float) -> Image.Image:
+        img = bg.copy().convert("RGBA")
+        p = ease_out(min(1.0, t / 0.6))
+        bob = math.sin(t * 2.2) * 14
+        cx, cy = W // 2, int(H * 0.56 + (1 - p) * 220 + bob)
+        x, y = cx - prod.width // 2, cy - prod.height // 2
+        img.alpha_composite(shadow, (x + 26, y + 46))
+        pr = prod if p >= 1 else prod.copy()
+        if p < 1:
+            pr.putalpha(pr.getchannel("A").point(lambda a: int(a * p)))
+        img.alpha_composite(pr, (x, y))
+        img = img.convert("RGB")
+        d = ImageDraw.Draw(img)
+        _accent_bar(d, visual, int(W * 0.08), int(H * 0.11), ease_out(min(1.0, t / 0.5)))
+        for i, line in enumerate(lines):
+            a = ease_out(min(1.0, max(0.0, (t - 0.15 - 0.2 * i) / 0.4)))
+            _alpha_text(img, (int(W * 0.08), int(H * 0.13) + i * int(size * 1.05)), line.upper(), f,
+                        acc if i in hl else txt, a)
+        return img
+    return frame
+
+
+def make_cutout(src: str, cache_dir: Path) -> Path | None:
+    """Recorta el fondo con rembg (opcional). Cachea el PNG. Devuelve None si rembg no está instalado."""
+    import hashlib
+    out = cache_dir / f"cutout-{hashlib.sha1(Path(src).name.encode()).hexdigest()[:12]}.png"
+    if out.exists():
+        return out
+    try:
+        from rembg import new_session, remove
+    except ImportError:
+        return None
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    remove(Image.open(src), session=new_session("u2net")).save(out)
+    return out
+
+
+TYPES = {"cutout": cutout, "compare": compare, "kinetic": kinetic, "counter": counter, "swatches": swatches, "list": word_list, "timeline": timeline}
 
 
 def render_motion(spec: dict[str, Any], visual: dict, out: Path, seconds: float, fps: int, W: int, H: int) -> Path:

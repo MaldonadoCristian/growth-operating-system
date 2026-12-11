@@ -1,8 +1,8 @@
 [
   {
     "scene": 1,
-    "kind": "image",
-    "file": "build/scene_01_1.jpg",
+    "kind": "motion",
+    "file": "build/scene_01_1.motion.json",
     "placeholder": false,
     "origin": "assets/stock/nike-air-force-1-one-sneaker-boy-093f5386.jpg",
     "source": "openverse/flickr",
@@ -18,7 +18,7 @@
     "kind": "motion",
     "file": "build/scene_02_1.motion.json",
     "placeholder": false,
-    "fallback_for": "Air Force 1 high",
+    "fallback_for": "Nike Air Force 1 high",
     "source": "GOS (generado)",
     "license": "propio",
     "author": "GOS",
@@ -55,7 +55,7 @@
     "kind": "motion",
     "file": "build/scene_05_1.motion.json",
     "placeholder": false,
-    "fallback_for": "Nike Air Force 1 white sneakers",
+    "fallback_for": "Nike Air Force 1 low",
     "source": "GOS (generado)",
     "license": "propio",
     "author": "GOS",

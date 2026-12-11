@@ -4,3 +4,6 @@ pillow>=10
 requests>=2.31
 pytest>=8
 tzdata>=2024.1          # zonas horarias en Windows y contenedores sin /usr/share/zoneinfo
+# Opcional: recorte de producto (silueta sin fondo) para escenas "cutout". Gratis, corre local (modelo u2net ~176 MB
+# que baja de GitHub la primera vez). Si no está instalado, esas escenas usan la foto normal.
+rembg[cpu]>=2.0

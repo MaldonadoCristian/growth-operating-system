@@ -24,10 +24,10 @@
    "text": "Uno de los logos más famosos del streetwear empezó como una firma con fibrón.",
    "visual": {
     "kind": "image",
-    "query": "Stussy store",
-    "images": 1,
+    "query": "Stussy logo",
+    "images": 2,
     "on_screen": "",
-    "proposal": "Tienda Stüssy.",
+    "proposal": "La firma Stüssy.",
     "motion": {
      "type": "kinetic",
      "lines": [
@@ -87,12 +87,12 @@
     "query": "Stussy t-shirt",
     "images": 1,
     "on_screen": "",
-    "proposal": "Remera Stüssy.",
+    "proposal": "Remera/gorra Stüssy.",
     "motion": {
-     "type": "kinetic",
+     "type": "cutout",
      "lines": [
-      "Remeras.",
-      "Shorts. Gorras."
+      "Stüssy.",
+      "Remeras."
      ],
      "highlight": [
       1
@@ -126,10 +126,10 @@
    "text": "Sin desfiles ni publicidad: una firma, un auto y la gente correcta. Así arrancó una de las marcas que inventaron el streetwear.",
    "visual": {
     "kind": "image",
-    "query": "Stussy",
+    "query": "Stussy store",
     "images": 1,
     "on_screen": "",
-    "proposal": "Logo Stüssy en tienda o ropa.",
+    "proposal": "Tienda Stüssy hoy.",
     "motion": {
      "type": "kinetic",
      "lines": [

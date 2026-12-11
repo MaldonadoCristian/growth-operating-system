@@ -1,7 +1,14 @@
 {
-  "1": ["assets/stock/Ralph_Lauren_2013.jpg"],
-  "2": ["assets/stock/Full_gallop_polo.jpg"],
-  "4": ["assets/stock/5th_Av_Oct_2020_74.jpg"],
-  "5": ["assets/stock/Loew's_Pitkin_Theatre_HDR_2021_jeh.jpg"],
-  "6": ["assets/stock/Wu-Tang_Clan_at_Budapest_Park_-_2015.07.07_(1).JPG"]
+ "1": [
+  "assets/stock/Ralph_Lauren_2013.jpg"
+ ],
+ "2": [
+  "assets/stock/Full_gallop_polo.jpg"
+ ],
+ "4": [
+  "assets/stock/5th_Av_Oct_2020_74.jpg"
+ ],
+ "5": [
+  "assets/stock/Loew's_Pitkin_Theatre_HDR_2021_jeh.jpg"
+ ]
 }

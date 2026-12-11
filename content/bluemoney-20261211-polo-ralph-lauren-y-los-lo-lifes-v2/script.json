@@ -35,10 +35,20 @@
    "text": "Ralph Lauren no vendía ropa: vendía pertenecer. Caballos, yates, country.",
    "visual": {
     "kind": "image",
-    "query": "polo match",
+    "query": "Polo Ralph Lauren shirt pony logo",
     "images": 1,
     "on_screen": "",
-    "proposal": "Partido de polo a pantalla completa: el mundo que prometía el logo."
+    "proposal": "Chomba Polo con el caballito: el producto insignia.",
+    "motion": {
+     "type": "cutout",
+     "lines": [
+      "Polo",
+      "Ralph Lauren."
+     ],
+     "highlight": [
+      1
+     ]
+    }
    }
   },
   {
@@ -87,10 +97,20 @@
    "text": "El rap hizo el resto: en el noventa y cuatro, Raekwon, del Wu-Tang, salió con la campera Snow Beach. Hoy es pieza de colección.",
    "visual": {
     "kind": "image",
-    "query": "Wu-Tang Clan",
-    "images": 1,
+    "query": "Polo Ralph Lauren jacket 1990s",
+    "images": 2,
     "on_screen": "",
-    "proposal": "Wu-Tang Clan en vivo, luces de show."
+    "proposal": "Campera Polo de los 90 / Snow Beach si hay foto con licencia.",
+    "motion": {
+     "type": "kinetic",
+     "lines": [
+      "Snow Beach.",
+      "1993."
+     ],
+     "highlight": [
+      1
+     ]
+    }
    }
   },
   {

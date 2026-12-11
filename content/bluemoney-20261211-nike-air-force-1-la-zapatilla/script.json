@@ -24,15 +24,15 @@
    "text": "Nike la sacó del mercado a los dos años. La calle la trajo de vuelta.",
    "visual": {
     "kind": "image",
-    "query": "Nike Air Force 1",
+    "query": "Nike Air Force 1 white",
     "images": 1,
     "on_screen": "",
-    "proposal": "Air Force 1 blancas a pantalla completa.",
+    "proposal": "AF1 blancas: el modelo.",
     "motion": {
-     "type": "kinetic",
+     "type": "cutout",
      "lines": [
-      "Discontinuada.",
-      "Y volvió."
+      "Nike",
+      "Air Force 1."
      ],
      "highlight": [
       1
@@ -45,18 +45,19 @@
    "text": "La Air Force 1 salió en el ochenta y dos. Una zapatilla de básquet, pesada, blanca, de caña alta.",
    "visual": {
     "kind": "image",
-    "query": "Air Force 1 high",
-    "images": 1,
+    "query": "Nike Air Force 1 high",
+    "images": 2,
     "on_screen": "",
-    "proposal": "Modelo de caña alta.",
+    "proposal": "La original de caña alta vs la de hoy.",
     "motion": {
-     "type": "kinetic",
-     "lines": [
+     "type": "compare",
+     "labels": [
+      "1982 · caña alta",
+      "Hoy"
+     ],
+     "fallback_lines": [
       "Air Force 1.",
       "1982."
-     ],
-     "highlight": [
-      1
      ]
     }
    }
@@ -105,15 +106,15 @@
    "text": "En el ochenta y seis volvió a fabricarse. Y nunca más se fue.",
    "visual": {
     "kind": "image",
-    "query": "Nike Air Force 1 white sneakers",
+    "query": "Nike Air Force 1 low",
     "images": 1,
     "on_screen": "",
-    "proposal": "AF1 en uso, gastadas.",
+    "proposal": "AF1 low.",
     "motion": {
-     "type": "kinetic",
+     "type": "cutout",
      "lines": [
-      "1986.",
-      "Vuelve."
+      "Air Force 1",
+      "Low."
      ],
      "highlight": [
       1

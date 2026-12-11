@@ -24,15 +24,15 @@
    "text": "Una bota para laburar en el barro terminó en los pies de todo el rap de Nueva York.",
    "visual": {
     "kind": "image",
-    "query": "Timberland boots",
+    "query": "Timberland yellow boots",
     "images": 1,
     "on_screen": "",
-    "proposal": "Bota amarilla a pantalla completa.",
+    "proposal": "Bota amarilla 6 pulgadas: el modelo.",
     "motion": {
-     "type": "kinetic",
+     "type": "cutout",
      "lines": [
-      "Del barro",
-      "al rap."
+      "Timberland",
+      "Yellow Boot."
      ],
      "highlight": [
       1
@@ -44,7 +44,11 @@
    "id": 2,
    "text": "La bota amarilla de Timberland salió en el setenta y tres. Pensada para trabajar.",
    "visual": {
-    "kind": "motion",
+    "kind": "image",
+    "query": "Timberland 6 inch boot",
+    "images": 1,
+    "on_screen": "",
+    "proposal": "La bota clásica.",
     "motion": {
      "type": "kinetic",
      "lines": [
@@ -54,8 +58,7 @@
      "highlight": [
       1
      ]
-    },
-    "proposal": "Flyer."
+    }
    }
   },
   {
@@ -84,18 +87,19 @@
    "text": "Hasta le decían la Air Jordan de las botas.",
    "visual": {
     "kind": "image",
-    "query": "Timberland yellow boot",
-    "images": 1,
+    "query": "Timberland boots",
+    "images": 2,
     "on_screen": "",
-    "proposal": "Detalle de la bota.",
+    "proposal": "Bota de trabajo vs bota de calle.",
     "motion": {
-     "type": "kinetic",
-     "lines": [
+     "type": "compare",
+     "labels": [
+      "Para el barro",
+      "Para la calle"
+     ],
+     "fallback_lines": [
       "La Air Jordan",
       "de las botas."
-     ],
-     "highlight": [
-      1
      ]
     }
    }

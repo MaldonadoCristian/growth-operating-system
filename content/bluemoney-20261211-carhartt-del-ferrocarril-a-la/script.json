@@ -27,12 +27,12 @@
     "query": "Carhartt jacket",
     "images": 1,
     "on_screen": "",
-    "proposal": "Campera Carhartt.",
+    "proposal": "Campera Carhartt (Detroit/Active).",
     "motion": {
-     "type": "kinetic",
+     "type": "cutout",
      "lines": [
-      "Del ferrocarril",
-      "a Europa."
+      "Carhartt.",
+      "Detroit."
      ],
      "highlight": [
       1
@@ -63,18 +63,19 @@
    "text": "Su público eran los ferroviarios: necesitaban ropa que no se rompiera.",
    "visual": {
     "kind": "image",
-    "query": "railroad workers historic",
-    "images": 1,
+    "query": "Carhartt workwear",
+    "images": 2,
     "on_screen": "",
-    "proposal": "Ferroviarios de época.",
+    "proposal": "De la obra a la calle.",
     "motion": {
-     "type": "kinetic",
-     "lines": [
+     "type": "compare",
+     "labels": [
+      "Ropa de trabajo",
+      "Ropa de calle"
+     ],
+     "fallback_lines": [
       "Ropa que",
       "no se rompe."
-     ],
-     "highlight": [
-      1
      ]
     }
    }
@@ -126,10 +127,10 @@
    "text": "En el noventa y cuatro, una pareja consiguió la licencia para Europa y creó Carhartt WIP: Work in Progress.",
    "visual": {
     "kind": "image",
-    "query": "Carhartt WIP store",
-    "images": 1,
+    "query": "Carhartt WIP",
+    "images": 2,
     "on_screen": "",
-    "proposal": "Tienda Carhartt WIP.",
+    "proposal": "Carhartt WIP: logo y tienda.",
     "motion": {
      "type": "kinetic",
      "lines": [

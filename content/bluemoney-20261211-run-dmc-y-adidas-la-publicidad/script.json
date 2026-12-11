@@ -24,15 +24,15 @@
    "text": "Tres pibes de Queens le hicieron a Adidas una publicidad que ninguna agencia podía comprar. Y la hicieron gratis.",
    "visual": {
     "kind": "image",
-    "query": "Adidas Superstar",
+    "query": "Adidas Superstar shell toe",
     "images": 1,
     "on_screen": "",
-    "proposal": "Zapatillas Superstar a pantalla completa.",
+    "proposal": "Superstar de punta de goma (shell toe), el modelo del que se habla.",
     "motion": {
-     "type": "kinetic",
+     "type": "cutout",
      "lines": [
-      "Publicidad",
-      "gratis."
+      "Adidas",
+      "Superstar."
      ],
      "highlight": [
       1
@@ -45,18 +45,19 @@
    "text": "Eran Run-DMC. Usaban las Superstar sin cordones, como se usaban en la calle.",
    "visual": {
     "kind": "image",
-    "query": "Run-DMC",
-    "images": 1,
+    "query": "Adidas Superstar sneakers",
+    "images": 2,
     "on_screen": "",
-    "proposal": "Foto de Run-DMC.",
+    "proposal": "Antes/ahora del modelo Superstar.",
     "motion": {
-     "type": "kinetic",
-     "lines": [
+     "type": "compare",
+     "labels": [
+      "Así eran",
+      "Así se usaban: sin cordones"
+     ],
+     "fallback_lines": [
       "Superstar.",
       "Sin cordones."
-     ],
-     "highlight": [
-      1
      ]
     }
    }
@@ -105,7 +106,7 @@
    "text": "Entre el público estaba un ejecutivo de Adidas. Lo vio y no lo dudó.",
    "visual": {
     "kind": "image",
-    "query": "Adidas trefoil logo store",
+    "query": "Adidas trefoil logo",
     "images": 1,
     "on_screen": "",
     "proposal": "Logo trébol de Adidas.",

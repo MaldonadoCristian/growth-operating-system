@@ -127,6 +127,9 @@ visual:
   font_title: Inter Display Black
   font_body: Inter SemiBold
   subtitles: {font: Inter SemiBold, size: 56, primary: "#FFFFFF", highlight: "#FFFFFF", outline: "#000000", outline_width: 3, shadow: 1, position_y: 0.83, words_per_line: 6, max_chars: 34, uppercase: false, karaoke: false}   # tono bogoclassics: subtítulo chico, minúscula, sin karaoke
+  # Cristian 11/12: mostrar SIEMPRE el producto/modelo del que se habla (silueta de la zapatilla, prenda insignia),
+  # cómo era antes y cómo es hoy. Usar escenas cutout (producto recortado) y compare (antes / ahora).
+  product_first: true
   image_style: fullbleed            # foto a pantalla completa, sin placa de título (on_screen vacío)
   look: {contrast: 1.06, saturation: 0.85, warmth: 0.04, vignette: true, grain: 6}   # look film
   intro: {enabled: false, duration: 0, text: "BLUEMONEY CULTURE"}   # sin intro: el hook arranca en el segundo 0
