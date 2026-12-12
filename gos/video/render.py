@@ -18,6 +18,11 @@ from gos.video.subtitles import write_ass
 DEFAULT_MUSIC = config.ASSETS_DIR / "music" / "gos_ambient_pulse.m4a"
 
 
+
+def _ff_path(path) -> str:
+    """Ruta apta para un filtro de ffmpeg: barras normales y el ':' de la unidad de Windows escapado."""
+    return str(path).replace("\\", "/").replace(":", "\\:")
+
 def scene_boundaries(scene_texts: list[str], words: list[dict[str, Any]]) -> list[float]:
     """Inicio (s) de cada escena y del CTA, alineado a la narración real por conteo de palabras."""
     starts, idx = [], 0
@@ -134,9 +139,10 @@ def render(item: Item) -> dict[str, Any]:
     final = config.OUTPUT_DIR / f"{item.id}.mp4"
     look = film_look(brand.get("visual", {}).get("look"))
     run(["-i", str(silent), "-i", str(mix), "-filter_complex",
-         f"[0:v]{look}subtitles='{subs}':fontsdir='{fonts_dir}',format=yuv420p[v];[1:a]{ln}[a]",
+         f"[0:v]{look}subtitles='{_ff_path(subs)}':fontsdir='{_ff_path(fonts_dir)}',"
+         f"scale=out_range=tv,format=yuv420p[v];[1:a]{ln}[a]",
          "-map", "[v]", "-map", "[a]", "-t", f"{total:.3f}", "-c:v", "libx264", "-preset", "medium", "-crf", "20", "-maxrate", "10M", "-bufsize", "20M",
-         "-profile:v", "high", "-pix_fmt", "yuv420p", "-r", str(fps), "-c:a", "aac", "-b:a", "192k",
+         "-profile:v", "high", "-pix_fmt", "yuv420p", "-color_range", "tv", "-r", str(fps), "-c:a", "aac", "-b:a", "192k",
          "-movflags", "+faststart", str(final)])
     for c in clips:
         c.unlink(missing_ok=True)
