@@ -8,3 +8,7 @@ data/voice_usage.csv
 content/*/audio/
 content/*/build/
 brands/*/assets/stock/
+# Creative OS platform (TypeScript)
+platform/**/node_modules/
+platform/**/dist/
+platform/.env
