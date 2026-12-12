@@ -84,8 +84,13 @@ export class PiecesController {
       const cost = await c.query<{ cost: string }>(
         'SELECT coalesce(sum(cost_usd), 0) AS cost FROM agent_runs WHERE content_piece_id = $1', [id],
       );
-      const { organization_id: _org, idempotency_key: _key, ...rest } = piece.rows[0];
-      return { ...rest, approvals: approvals.rows, cost_usd: Number(cost.rows[0]!.cost) };
+      const production = await c.query(
+        `SELECT id, status, attempts, gos_content_id, result, error, created_at, finished_at
+         FROM production_jobs WHERE content_piece_id = $1 ORDER BY created_at`,
+        [id],
+      );
+      const { organization_id: _org, idempotency_key: _key, script_json: _json, ...rest } = piece.rows[0];
+      return { ...rest, approvals: approvals.rows, production: production.rows, cost_usd: Number(cost.rows[0]!.cost) };
     });
   }
 

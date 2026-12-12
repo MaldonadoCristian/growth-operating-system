@@ -8,6 +8,8 @@ export interface ModelRequest {
   system: string;
   prompt: string;
   maxTokens: number;
+  /** Structured output: the reply is JSON matching this schema. */
+  jsonSchema?: Record<string, unknown> | undefined;
 }
 
 export interface ModelResult {

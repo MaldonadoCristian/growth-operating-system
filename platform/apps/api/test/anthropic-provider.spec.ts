@@ -30,6 +30,12 @@ describe('AnthropicProvider', () => {
     });
   });
 
+  it('asks for structured output when a schema is given', async () => {
+    const { client, calls } = fakeClient({ model: 'claude-opus-5-5', stop_reason: 'end_turn', usage, content: [{ type: 'text', text: '{}' }] });
+    await new AnthropicProvider(client).complete({ ...req, jsonSchema: { type: 'object' } });
+    expect(calls[0]).toMatchObject({ output_config: { effort: 'medium', format: { type: 'json_schema', schema: { type: 'object' } } } });
+  });
+
   it('turns a refusal into ModelRefusalError before reading content', async () => {
     const { client } = fakeClient({ model: 'claude-opus-5-5', stop_reason: 'refusal', stop_details: { category: 'cyber' }, usage, content: [] });
     await expect(new AnthropicProvider(client).complete(req)).rejects.toBeInstanceOf(ModelRefusalError);

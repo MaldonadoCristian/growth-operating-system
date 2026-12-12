@@ -24,7 +24,10 @@ export class AnthropicProvider implements ModelProvider {
       model: req.model,
       max_tokens: req.maxTokens,
       system: req.system,
-      output_config: { effort: req.effort },
+      output_config: {
+        effort: req.effort,
+        ...(req.jsonSchema ? { format: { type: 'json_schema' as const, schema: req.jsonSchema } } : {}),
+      },
       // Agent system prompts (rules + skills) repeat across runs; cache them.
       cache_control: { type: 'ephemeral' },
       messages: [{ role: 'user', content: req.prompt }],

@@ -10,6 +10,7 @@ import { PanelController } from './panel/panel.controller';
 import { PiecesController } from './pieces/pieces.controller';
 import { CreativePipeline } from './pieces/pipeline';
 import { CREATIVE_PIPELINE } from './pieces/tokens';
+import { ProductionController } from './production/production.controller';
 import { ProjectsController } from './projects/projects.controller';
 import { BullRunQueue, RUN_QUEUE, type RunQueue } from './queue/run-queue';
 import { RunsController } from './runs/runs.controller';
@@ -26,7 +27,7 @@ export class AppModule implements OnApplicationShutdown {
   static forRoot(config: AppConfig): DynamicModule {
     return {
       module: AppModule,
-      controllers: [HealthController, ProjectsController, AgentsController, RunsController, PiecesController, PanelController],
+      controllers: [HealthController, ProjectsController, AgentsController, RunsController, PiecesController, PanelController, ProductionController],
       providers: [
         { provide: APP_CONFIG, useValue: config },
         { provide: PG_POOL, useFactory: () => new Pool({ connectionString: config.DATABASE_URL, max: 10 }) },
