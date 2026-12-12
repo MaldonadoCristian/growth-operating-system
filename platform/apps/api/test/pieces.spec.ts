@@ -268,3 +268,29 @@ describe('approval panel', () => {
     expect(js.text).not.toContain('innerHTML');
   });
 });
+
+describe('single-PC mode', () => {
+  it('runs queued pieces from PostgreSQL without Redis', async () => {
+    const { startDbWorker } = await import('../src/queue/db-worker');
+    const { DbRunQueue } = await import('../src/queue/run-queue');
+    const db = new TenantDb(runtimePool);
+    const localPipeline = new CreativePipeline(db, new DbRunQueue());
+    const created = await localPipeline.create(a.orgId, a.userId, a.projects['bluemoney']!, { idempotencyKey: 'local-0001', topic: 'Kappa' });
+    const stop = startDbWorker(db, runner, a.orgId, (o, r) => localPipeline.onRunFinished(o, r), 50);
+    try {
+      for (let i = 0; i < 100; i++) {
+        const piece = (await as(a).get(`/pieces/${created.piece.id}`)).body;
+        if (piece.status !== 'in_progress') break;
+        await new Promise((r) => setTimeout(r, 50));
+      }
+    } finally {
+      await stop();
+    }
+    expect((await as(a).get(`/pieces/${created.piece.id}`)).body.status).toBe('awaiting_approval');
+  });
+
+  it('boots without REDIS_URL in db mode and requires it otherwise', () => {
+    expect(loadConfig({ DATABASE_URL: appUrl, QUEUE_DRIVER: 'db' }).QUEUE_DRIVER).toBe('db');
+    expect(() => loadConfig({ DATABASE_URL: appUrl })).toThrow(/REDIS_URL/);
+  });
+});

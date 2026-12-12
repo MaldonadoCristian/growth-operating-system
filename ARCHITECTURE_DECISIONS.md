@@ -42,3 +42,8 @@ Formato: contexto → decisión → consecuencias. Diagnóstico completo (Fase 0
 - **Gasto:** los topes de ElevenLabs de GOS (`ELEVENLABS_MAX_CHARS_PER_ITEM`, `ELEVENLABS_MONTHLY_CHAR_LIMIT`) siguen siendo la barrera; la voz queda en caché, así que un reintento no vuelve a cobrar.
 - **Recuperación:** un trabajo reclamado hace más de 3 h vuelve a la cola (máximo 3 intentos); el worker retoma la misma pieza de GOS por `core_job_id`.
 - **Pendiente:** subir el video a R2 y mostrarlo en el panel; hoy queda en la máquina del worker.
+
+## ADR-010 · Modo una sola PC (12/12/2026)
+- **Contexto:** Cristian quiere usar el sistema ya, en su PC con Windows, y contratar el VPS cuando la automatización esté afinada.
+- **Decisión:** `QUEUE_DRIVER=db` reemplaza Redis/BullMQ: las ejecuciones ya quedan `queued` en PostgreSQL y la API las toma con un bucle interno para una organización (`LOCAL_WORKER_ORG_ID`). La API escucha solo en `127.0.0.1`. `platform/scripts/windows/iniciar.bat` levanta panel + agentes y el worker de GOS, y abre el panel.
+- **Consecuencias:** funciona mientras la PC está prendida; los pedidos diarios se disparan desde el panel. En el VPS se vuelve a `bullmq` sin cambiar código.
