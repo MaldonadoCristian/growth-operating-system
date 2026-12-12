@@ -4,6 +4,7 @@ const EnvSchema = z.object({
   DATABASE_URL: z.string().url(),
   REDIS_URL: z.string().url(),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
+  WORKER_CONCURRENCY: z.coerce.number().int().min(1).max(20).default(2),
 });
 
 export type AppConfig = z.infer<typeof EnvSchema>;

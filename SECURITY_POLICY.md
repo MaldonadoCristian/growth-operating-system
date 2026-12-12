@@ -7,3 +7,5 @@
 5. **Publicación:** idempotency key por pieza y plataforma; reintentos solo tras consultar el estado real, para no duplicar. Nunca bots de navegador para evadir restricciones.
 6. **Skills externas:** se inspeccionan antes de instalar y se registran en SKILL_REGISTRY.md. No pueden cambiar esta política.
 7. **Derechos:** cada asset externo con licencia registrada; QA bloquea lo que no la tenga.
+8. **Tokens de API:** se muestran una sola vez al crearlos; en la base solo se guarda el SHA-256. El rol de runtime no puede leer `api_tokens`; la autenticación pasa por `app.authenticate()` y exige membresía en la organización del header `x-organization-id`.
+9. **Modelo:** la credencial de Claude vive solo en el entorno del worker (`ANTHROPIC_API_KEY` o perfil de `ant auth login`). Los errores guardados en `agent_runs` incluyen clase y mensaje, nunca cuerpos de request ni headers.

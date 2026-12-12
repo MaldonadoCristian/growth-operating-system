@@ -23,3 +23,9 @@ Formato: contexto → decisión → consecuencias. Diagnóstico completo (Fase 0
 
 ## ADR-006 · Autonomía de lanzamiento L2 (12/12/2026)
 - **Decisión:** al lanzar, los agentes producen solos y toda publicación pasa por aprobación humana. L3/L4 se habilitan por proyecto y cuenta con reglas explícitas.
+
+## ADR-007 · Runtime de agentes (12/12/2026)
+- **Decisión:** un solo motor (Claude, Messages API, `claude-opus-5-5`) con roles por prompt. Cada ejecución es una fila en `agent_runs` con idempotency key; la API la encola en BullMQ (`jobId` = id de la ejecución) y un worker la corre. Fallbacks del servidor (`fallbacks: "default"`) activados para que un rechazo del clasificador de seguridad se reintente en otro modelo en la misma llamada.
+- **Presupuesto:** antes de llamar al modelo se reserva el tope por ejecución del agente contra el presupuesto mensual del proyecto en una sola sentencia (`spent + reserved + tope <= cap`). Sin fila de presupuesto o sin margen, la ejecución queda `blocked_budget` y no se llama al modelo. Al terminar se libera la reserva y se suma el costo real (con precios de caché). Solo un admin cambia el tope.
+- **Skills:** el texto de cada `SKILL.md` se guarda en `skills` y se agrega al prompt después de las reglas operativas, como material de referencia que no puede contradecirlas. Una skill asignada en el catálogo que no está en el registro se informa, no se inventa.
+- **Consecuencias:** los agentes solo producen borradores (L1–L2); ninguna acción externa sale del runtime en esta fase. Pendiente: recuperar ejecuciones que queden en `running` si el worker se cae (hoy quedan con la reserva tomada y requieren revisión manual).
