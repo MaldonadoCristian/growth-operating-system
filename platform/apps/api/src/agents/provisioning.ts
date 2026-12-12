@@ -58,7 +58,7 @@ export async function provisionOrganization(ownerDb: TenantDb, pool: { connect()
     await c.query('INSERT INTO api_tokens (user_id, token_hash, label) VALUES ($1, $2, $3)', [userId, hashApiToken(token), 'provisioning']);
     for (const unit of MEDIA_UNITS) {
       const { rows } = await c.query<{ id: string }>(
-        'INSERT INTO projects (organization_id, slug, name, kind) VALUES ($1, $2, $3, $4) RETURNING id',
+        'INSERT INTO projects (organization_id, slug, name, kind, daily_pieces) VALUES ($1, $2, $3, $4, 1) RETURNING id',
         [orgId, unit.slug, unit.name, unit.kind],
       );
       projects[unit.slug] = rows[0]!.id;
