@@ -4,6 +4,7 @@ import { recordAudit } from '../audit/audit-log';
 import { TenantDb } from '../db/tenant-db';
 import type { RunQueue } from '../queue/run-queue';
 import { createRun } from '../runs/run-store';
+import { GosScript, renderScript } from './gos-script';
 
 export type Step = 'research' | 'brief' | 'script' | 'review';
 export const STEPS: Step[] = ['research', 'brief', 'script', 'review'];
@@ -30,6 +31,10 @@ export interface PieceRow {
   brief: string | null;
   script: string | null;
   review: string | null;
+  script_json: unknown;
+  gos_brand: string;
+  words_min: number;
+  words_max: number;
 }
 
 export interface Feedback {
@@ -61,9 +66,19 @@ export function stepInput(step: Step, piece: PieceRow, recentTopics: string[], f
       };
     case 'script':
       return {
-        brief: feedback
+        brief: `${feedback
           ? `Reescribí el guion aplicando estos cambios pedidos por Cristian: "${feedback.comment}". Mantené lo que funcionaba.`
-          : 'Escribí el guion final del Reel según el brief: escenas numeradas con segundos, texto de la voz en off (números escritos en palabras para la locución), texto en pantalla y visual de cada escena, más el caption para Instagram.',
+          : 'Escribí el guion final del Reel según el brief.'}
+Formato (JSON, lo produce el video automáticamente):
+- Entre ${piece.words_min} y ${piece.words_max} palabras narradas en total (escenas + cta). Frases cortas para leer en voz alta; números escritos en palabras.
+- 5 a 10 escenas con id 1, 2, 3…; la escena 1 empieza con el hook elegido. "hooks": 3 opciones, incluida la elegida.
+- "pillar": uno de los pilares del perfil de marca (su id).
+- visual.kind: "text_card" (on_screen de 2 a 5 palabras), "image" (query descriptiva en inglés, images 1–4) o "motion" (motion.type kinetic, counter, swatches, list o timeline, con motion.lines). Campos que no aplican: "" o []. images: 1 si no es imagen.
+- visual.proposal: qué se ve y por qué. Nunca presentes una imagen generada como foto histórica real.
+- "sources": fuente real (título, URL, qué respalda) para cada dato verificable; si no la tenés, no digas el dato.
+- "voice_direction": etiqueta de interpretación por escena, ej. {"scene":"1","tag":"[intrigued]"} y una con scene "cta".
+- "cta": el cierre de la marca. "caption": 2 a 4 líneas con una pregunta. "hashtags": los de la marca.`,
+        format: 'gos_script',
         context: {
           ...context, brief: piece.brief, investigacion: piece.research,
           ...(feedback ? { guion_anterior: feedback.previousScript } : {}),
@@ -78,7 +93,8 @@ export function stepInput(step: Step, piece: PieceRow, recentTopics: string[], f
 }
 
 const PIECE_SELECT = `SELECT p.id, p.project_id, pr.name AS project_name, pr.brand_profile, p.topic, p.notes,
-  p.status, p.step, p.revision, p.research, p.brief, p.script, p.review
+  p.status, p.step, p.revision, p.research, p.brief, p.script, p.review, p.script_json,
+  pr.gos_brand, pr.narration_words_min AS words_min, pr.narration_words_max AS words_max
   FROM content_pieces p JOIN projects pr ON pr.id = p.project_id`;
 
 /**
@@ -196,8 +212,19 @@ export class CreativePipeline {
       }
       if (run.status !== 'succeeded') return undefined;
 
-      const text = run.output?.text ?? '';
+      let text = run.output?.text ?? '';
       const step = run.pipeline_step;
+      if (step === 'script') {
+        const parsed = parseScript(text);
+        if (!parsed) {
+          await c.query("UPDATE content_pieces SET status = 'failed', error = $2, updated_at = now() WHERE id = $1",
+            [piece.id, 'El guion no vino en el formato esperado']);
+          await recordAudit(c, { ...audit, action: 'content_piece.failed', payload: { step, reason: 'invalid_script_format' } });
+          return undefined;
+        }
+        text = renderScript(parsed, { min: piece.words_min, max: piece.words_max });
+        await c.query('UPDATE content_pieces SET script_json = $2 WHERE id = $1', [piece.id, JSON.stringify(parsed)]);
+      }
       await c.query(`UPDATE content_pieces SET ${step} = $2, updated_at = now() WHERE id = $1`, [piece.id, text]);
       if (step === 'research' && !piece.topic) {
         const chosen = /TEMA ELEGIDO:\s*(.+)/.exec(text)?.[1]?.trim().slice(0, 200);
@@ -224,9 +251,9 @@ export class CreativePipeline {
         if (!comment.trim()) throw new BadRequestException('Say what to change');
         if (piece.revision >= MAX_REVISIONS) throw new ConflictException(`Max ${MAX_REVISIONS} revisions; approve or reject`);
       }
-      await c.query(
+      const approval = await c.query<{ id: string }>(
         `INSERT INTO approvals (organization_id, content_piece_id, revision, decision, comment, decided_by)
-         VALUES (app.current_org(), $1, $2, $3, $4, $5)`,
+         VALUES (app.current_org(), $1, $2, $3, $4, $5) RETURNING id`,
         [pieceId, piece.revision, decision, comment, userId],
       );
       await recordAudit(c, {
@@ -235,6 +262,18 @@ export class CreativePipeline {
       });
       if (decision !== 'changes_requested') {
         await c.query('UPDATE content_pieces SET status = $2, updated_at = now() WHERE id = $1', [pieceId, decision]);
+        if (decision === 'approved' && piece.script_json) {
+          // The approval is the go-ahead to produce this exact script; GOS records who approved it.
+          await c.query(
+            `INSERT INTO production_jobs (organization_id, project_id, content_piece_id, approval_id, gos_brand, script_json, approved_by_name)
+             SELECT app.current_org(), $1, $2, $3, $4, $5, display_name FROM users WHERE id = $6`,
+            [piece.project_id, pieceId, approval.rows[0]!.id, piece.gos_brand, JSON.stringify(piece.script_json), userId],
+          );
+          await recordAudit(c, {
+            actorType: 'system', actorId: SYSTEM_ACTOR, action: 'production_job.queued', projectId: piece.project_id,
+            targetType: 'content_piece', targetId: pieceId,
+          });
+        }
         return undefined;
       }
       await c.query(
@@ -244,5 +283,14 @@ export class CreativePipeline {
       return this.startStep(c, pieceId, 'script', { comment, previousScript: piece.script ?? '' });
     });
     if (next) await this.queue.enqueue({ orgId, runId: next });
+  }
+}
+
+function parseScript(text: string): GosScript | undefined {
+  try {
+    const parsed = GosScript.safeParse(JSON.parse(text));
+    return parsed.success ? parsed.data : undefined;
+  } catch {
+    return undefined;
   }
 }

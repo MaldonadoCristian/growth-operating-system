@@ -35,3 +35,15 @@ Formato: contexto → decisión → consecuencias. Diagnóstico completo (Fase 0
 - **Aprobación:** solo admin u owner deciden, con su token; la decisión queda en `approvals` (una por versión) y en el audit log. "Pedir cambios" vuelve al guionista con el comentario y el guion anterior, hasta 3 versiones.
 - **Panel:** HTML y JS estáticos servidos por la API con CSP estricta; los datos vienen de la API con el token de la persona, guardado solo en su navegador. Sin `innerHTML`.
 - **Consecuencias:** el guion sale en texto; convertirlo al `script.json` de GOS es parte de la Fase 5. El pedido diario lo dispara n8n (WF-01) con `POST /pieces/daily`.
+
+## ADR-009 · Puente Core → GOS para producir (12/12/2026)
+- **Decisión:** el guionista devuelve el guion con salida estructurada en el formato de `gos/script.py` (sin `content_id`). Al aprobarse una pieza se crea un `production_job` (uno por aprobación). El worker de GOS (`python -m gos core-worker`) lo reclama por la API con un usuario de servicio (rol operator), crea la pieza en GOS, valida el guion contra la marca, registra la aprobación con el nombre de la persona que aprobó en el panel y corre voz → assets → render → QA → caption. Informa `qa_passed`, `qa_failed` o `failed`.
+- **Por qué pull por HTTP:** el worker puede correr en la PC o en el VPS sin abrir puertos ni compartir Redis, y no suma dependencias a GOS.
+- **Gasto:** los topes de ElevenLabs de GOS (`ELEVENLABS_MAX_CHARS_PER_ITEM`, `ELEVENLABS_MONTHLY_CHAR_LIMIT`) siguen siendo la barrera; la voz queda en caché, así que un reintento no vuelve a cobrar.
+- **Recuperación:** un trabajo reclamado hace más de 3 h vuelve a la cola (máximo 3 intentos); el worker retoma la misma pieza de GOS por `core_job_id`.
+- **Pendiente:** subir el video a R2 y mostrarlo en el panel; hoy queda en la máquina del worker.
+
+## ADR-010 · Modo una sola PC (12/12/2026)
+- **Contexto:** Cristian quiere usar el sistema ya, en su PC con Windows, y contratar el VPS cuando la automatización esté afinada.
+- **Decisión:** `QUEUE_DRIVER=db` reemplaza Redis/BullMQ: las ejecuciones ya quedan `queued` en PostgreSQL y la API las toma con un bucle interno para una organización (`LOCAL_WORKER_ORG_ID`). La API escucha solo en `127.0.0.1`. `platform/scripts/windows/iniciar.bat` levanta panel + agentes y el worker de GOS, y abre el panel.
+- **Consecuencias:** funciona mientras la PC está prendida; los pedidos diarios se disparan desde el panel. En el VPS se vuelve a `bullmq` sin cambiar código.

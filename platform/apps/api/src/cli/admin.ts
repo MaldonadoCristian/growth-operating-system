@@ -2,7 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
 import { recordAudit } from '../audit/audit-log';
 import { Pool } from 'pg';
-import { issueToken, provisionOrganization, syncAgents, syncSkills } from '../agents/provisioning';
+import { createWorkerUser, issueToken, provisionOrganization, syncAgents, syncSkills } from '../agents/provisioning';
 import { readSkillTree } from '../agents/skill-files';
 import { TenantDb } from '../db/tenant-db';
 
@@ -11,6 +11,7 @@ const USAGE = `Usage (DATABASE_OWNER_URL must be set):
   admin sync-agents --org <uuid>
   admin sync-skills --org <uuid> --dir <folder with */SKILL.md>
   admin issue-token --org <uuid> --user <uuid> --label laptop
+  admin create-worker --org <uuid> --slug bluemoney   (service user + token for the GOS worker)
   admin set-brand   --org <uuid> --file brands/bluemoney/brand.yaml [--project <slug>] (default: every project)`;
 
 async function main(): Promise<void> {
@@ -20,7 +21,7 @@ async function main(): Promise<void> {
     options: {
       'org-slug': { type: 'string' }, 'org-name': { type: 'string' }, email: { type: 'string' }, name: { type: 'string' },
       'monthly-cap': { type: 'string', default: '30' }, org: { type: 'string' }, dir: { type: 'string' },
-      user: { type: 'string' }, label: { type: 'string', default: 'cli' }, file: { type: 'string' }, project: { type: 'string' },
+      user: { type: 'string' }, label: { type: 'string', default: 'cli' }, file: { type: 'string' }, project: { type: 'string' }, slug: { type: 'string' },
     },
   });
   const url = process.env.DATABASE_OWNER_URL;
@@ -57,6 +58,11 @@ async function main(): Promise<void> {
       case 'issue-token':
         console.log(await issueToken(db, need('org'), need('user'), need('label')));
         break;
+      case 'create-worker': {
+        const r = await createWorkerUser(db, pool, need('org'), need('slug'));
+        console.log(`worker user ${r.userId}\nToken (shown once, put it in GOS's .env as CORE_API_TOKEN):\n${r.token}`);
+        break;
+      }
       case 'set-brand': {
         const text = await readFile(need('file'), 'utf8');
         const project = values.project ?? null;

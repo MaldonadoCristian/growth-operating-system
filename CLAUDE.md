@@ -14,4 +14,5 @@
 - Toda consulta de tenant pasa por `TenantDb.withTenant`; nunca uses el rol dueño en runtime.
 - Agentes: catálogo en `platform/apps/api/src/agents/catalog.ts`; tras cambiarlo, `pnpm --filter @creative-os/api admin sync-agents --org <id>`. Skills: `admin sync-skills --org <id> --dir <carpeta>`.
 - Ningún agente ejecuta acciones externas: solo producen borradores. Toda llamada a Claude pasa por `ModelProvider` y por la reserva de presupuesto de `AgentRunner`.
+- Producción: `python -m gos core-worker` toma del Core solo guiones aprobados por una persona en el panel; registra en GOS quién aprobó. Variables `CORE_API_URL`, `CORE_ORG_ID`, `CORE_API_TOKEN`.
 - Antes de instalar una skill externa: inspeccionarla y registrarla en `SKILL_REGISTRY.md`.

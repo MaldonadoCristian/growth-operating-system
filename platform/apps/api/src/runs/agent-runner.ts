@@ -1,5 +1,6 @@
 import { recordAudit } from '../audit/audit-log';
 import { TenantDb } from '../db/tenant-db';
+import { OUTPUT_FORMATS } from '../pieces/gos-script';
 import { costUsd, type TokenUsage } from '../llm/pricing';
 import { ModelRefusalError, type Effort, type ModelProvider } from '../llm/model-provider';
 
@@ -16,7 +17,7 @@ interface ClaimedRun {
   systemPrompt: string;
   reserve: number;
   budgetId: string;
-  input: { brief: string; context?: Record<string, unknown> };
+  input: { brief: string; context?: Record<string, unknown>; format?: string };
   skills: { name: string; instructions: string }[];
 }
 
@@ -61,6 +62,7 @@ export class AgentRunner {
         system: composeSystemPrompt(run.systemPrompt, run.skills),
         prompt: composePrompt(run.input),
         maxTokens: MAX_OUTPUT_TOKENS,
+        jsonSchema: run.input.format ? OUTPUT_FORMATS[run.input.format] : undefined,
       });
       const cost = costUsd(result.model, result.usage);
       await this.db.withTenant(orgId, async (c) => {

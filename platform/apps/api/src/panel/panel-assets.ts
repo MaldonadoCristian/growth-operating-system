@@ -149,6 +149,11 @@ export const PANEL_JS = `(() => {
         card.append(el('h3', {}, 'Historial'));
         for (const a of p.approvals) card.append(el('div', { class: 'meta' }, when(a.decided_at) + ' · v' + (a.revision + 1) + ' · ' + ({ approved: 'Aprobada', changes_requested: 'Cambios pedidos', rejected: 'Rechazada' })[a.decision] + ' por ' + a.decided_by + (a.comment ? ': ' + a.comment : '')));
       }
+      if (p.production.length) {
+        const LABEL = { queued: 'En cola para producir', claimed: 'Produciendo el video', qa_passed: 'Video listo y con QA aprobado', qa_failed: 'Video hecho, pero el QA encontró problemas', failed: 'Falló la producción' };
+        card.append(el('h3', {}, 'Video'));
+        for (const j of p.production) card.append(el('div', { class: 'meta' }, (LABEL[j.status] || j.status) + (j.gos_content_id ? ' · ' + j.gos_content_id : '') + (j.error ? ' · ' + j.error : '')));
+      }
       if (p.status === 'awaiting_approval') {
         const comment = el('textarea', { id: 'comment', rows: '3', placeholder: 'Si pedís cambios, escribí qué cambiar' });
         const decide = async (decision, btn) => {

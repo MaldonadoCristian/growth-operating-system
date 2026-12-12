@@ -18,15 +18,39 @@ import { appPool, appUrl, ownerUrl, resetDatabase } from './helpers';
 class FakeProvider implements ModelProvider {
   requests: ModelRequest[] = [];
   fail = false;
+  badJson = false;
   async complete(req: ModelRequest): Promise<ModelResult> {
     this.requests.push(req);
     if (this.fail) throw new Error('upstream down');
+    if (req.jsonSchema) {
+      return { text: this.badJson ? '{"title":"x"}' : JSON.stringify(SCRIPT), model: req.model, stopReason: 'end_turn', usage: { inputTokens: 100, outputTokens: 50 } };
+    }
     const text = req.system.includes('Role: researcher')
       ? 'Hechos: Detroit, 1889 [VERIFICAR]\nTEMA ELEGIDO: Carhartt, del ferrocarril al rap'
       : `salida ${this.requests.length}`;
     return { text, model: req.model, stopReason: 'end_turn', usage: { inputTokens: 100, outputTokens: 50 } };
   }
 }
+
+const visual = (kind: 'text_card' | 'image', extra: Record<string, unknown> = {}) => ({
+  kind, proposal: 'Campera Carhartt en un andén', on_screen: '', query: '', images: 1, motion: { type: '', lines: [] }, ...extra,
+});
+const SCRIPT = {
+  title: 'Carhartt: del ferrocarril al rap',
+  pillar: 'historias',
+  hook: 'La campera de los ferroviarios hoy es moda.',
+  hooks: ['La campera de los ferroviarios hoy es moda.', 'Ropa de laburo de 1889.', '¿Cómo llegó al rap?'],
+  scenes: [
+    { id: 1, text: 'La campera de los ferroviarios hoy es moda.', visual: visual('text_card', { on_screen: 'Carhartt' }) },
+    { id: 2, text: 'Nació en Detroit en mil ochocientos ochenta y nueve.', visual: visual('image', { query: 'Carhartt Detroit factory' }) },
+    { id: 3, text: 'El rap la adoptó en los noventa.', visual: visual('text_card', { on_screen: 'Noventas' }) },
+  ],
+  cta: 'Bluemoney Culture. La cultura detrás de lo que vestimos.',
+  caption: '¿Tenés una Carhartt?',
+  hashtags: ['#BluemoneyCulture'],
+  sources: [{ title: 'Carhartt History', url: 'https://www.carhartt.com/history', claim: 'Fundada en 1889' }],
+  voice_direction: [{ scene: '1', tag: '[intrigued]' }, { scene: 'cta', tag: '[softly]' }],
+};
 
 class MemoryQueue implements RunQueue {
   jobs: RunJob[] = [];
@@ -109,9 +133,15 @@ describe('creative pipeline', () => {
     expect(agents).toEqual(['researcher', 'creative director', 'scriptwriter', 'quality control']);
     expect(provider.requests[0]!.prompt).toContain('Tono documental, vos.');
     expect(provider.requests[2]!.prompt).toContain('salida 2'); // the brief reaches the scriptwriter
+    expect(provider.requests[2]!.jsonSchema).toBeDefined(); // the script comes back structured
+    expect(provider.requests[2]!.prompt).toContain('Entre 80 y 170 palabras');
 
     const piece = (await as(a).get(`/pieces/${pieceId}`)).body;
-    expect(piece).toMatchObject({ status: 'awaiting_approval', step: 'done', topic: 'Carhartt, del ferrocarril al rap', script: 'salida 3', review: 'salida 4' });
+    expect(piece).toMatchObject({ status: 'awaiting_approval', step: 'done', topic: 'Carhartt, del ferrocarril al rap', review: 'salida 4' });
+    expect(piece.script).toContain('# Carhartt: del ferrocarril al rap');
+    expect(piece.script).toContain('Escena 1 [intrigued]: La campera');
+    expect(provider.requests[3]!.prompt).toContain('Escena 2'); // QC reviews the readable script
+    expect(piece).not.toHaveProperty('script_json');
     expect(piece.cost_usd).toBeGreaterThan(0);
     expect(piece).not.toHaveProperty('idempotency_key');
     const listed = (await as(a).get('/pieces?status=awaiting_approval')).body;
@@ -133,13 +163,15 @@ describe('creative pipeline', () => {
     expect(await drain()).toBe(2); // script again, then review
     const rewrite = provider.requests.at(-2)!;
     expect(rewrite.prompt).toContain('Hook más corto');
-    expect(rewrite.prompt).toContain('salida 3'); // previous script travels as context
+    expect(rewrite.prompt).toContain('# Carhartt: del ferrocarril al rap'); // previous script travels as context
     const piece = (await as(a).get(`/pieces/${pieceId}`)).body;
     expect(piece).toMatchObject({ status: 'awaiting_approval', revision: 1 });
     expect(piece.approvals).toHaveLength(1);
 
     await as(a).post(`/pieces/${pieceId}/decision`).send({ decision: 'approved', comment: 'Va' }).expect(200);
-    expect((await as(a).get(`/pieces/${pieceId}`)).body.status).toBe('approved');
+    const approved = (await as(a).get(`/pieces/${pieceId}`)).body;
+    expect(approved.status).toBe('approved');
+    expect(approved.production).toMatchObject([{ status: 'queued', attempts: 0 }]);
     expect((await as(a).post(`/pieces/${pieceId}/decision`).send({ decision: 'rejected' })).status).toBe(409);
   });
 
@@ -177,6 +209,53 @@ describe('creative pipeline', () => {
   });
 });
 
+describe('production bridge', () => {
+  it('hands the approved script to the GOS worker exactly once and records the outcome', async () => {
+    const claim = await as(a, operatorToken).post('/production/claim').send({ worker: 'gos-pc' });
+    expect(claim.status).toBe(200);
+    expect(claim.body).toMatchObject({ brand: 'bluemoney', approvedBy: 'Founder', topic: 'Carhartt, del ferrocarril al rap' });
+    expect(claim.body.script).toMatchObject({
+      content_id: '', pillar: 'historias',
+      voice_direction: { '1': '[intrigued]', cta: '[softly]' },
+    });
+    expect(claim.body.script.scenes[0].visual.motion).toEqual({});
+    expect((await as(a, operatorToken).post('/production/claim').send({ worker: 'gos-pc' })).status).toBe(204);
+    expect((await as(b).post('/production/claim').send({ worker: 'x' })).status).toBe(204);
+
+    await as(a, operatorToken).post(`/production/${claim.body.id}/result`)
+      .send({ status: 'qa_passed', gosContentId: 'bluemoney-20261212-carhartt', result: { duration: 41.2 } }).expect(200);
+    expect((await as(a, operatorToken).post(`/production/${claim.body.id}/result`).send({ status: 'failed' })).status).toBe(409);
+    const piece = (await as(a).get(`/pieces/${claim.body.contentPieceId}`)).body;
+    expect(piece.production[0]).toMatchObject({ status: 'qa_passed', gos_content_id: 'bluemoney-20261212-carhartt', attempts: 1 });
+  });
+
+  it('requeues a claim the worker abandoned, and keeps one job per approval', async () => {
+    const ownerDb = new TenantDb(ownerPool);
+    await ownerDb.withTenant(a.orgId, (c) => c.query(
+      "UPDATE production_jobs SET status = 'claimed', result = NULL, claimed_at = now() - interval '4 hours'",
+    ));
+    const again = await as(a, operatorToken).post('/production/claim').send({ worker: 'gos-vps' });
+    expect(again.status).toBe(200);
+    const piece = (await as(a).get(`/pieces/${again.body.contentPieceId}`)).body;
+    expect(piece.production).toHaveLength(1);
+    expect(piece.production[0]).toMatchObject({ status: 'claimed', attempts: 2 });
+    const dup = await ownerDb.withTenant(a.orgId, (c) => c.query(
+      `INSERT INTO production_jobs (organization_id, project_id, content_piece_id, approval_id, gos_brand, script_json, approved_by_name)
+       SELECT organization_id, project_id, content_piece_id, approval_id, gos_brand, script_json, approved_by_name FROM production_jobs
+       ON CONFLICT (approval_id) DO NOTHING`,
+    ));
+    expect(dup.rowCount).toBe(0);
+  });
+
+  it('fails the piece when the script is not in the expected format', async () => {
+    provider.badJson = true;
+    const res = await as(a).post(`/projects/${a.projects['football-culture']}/pieces`).send({ idempotencyKey: 'piece-badjson', topic: 'Umbro' });
+    await drain();
+    provider.badJson = false;
+    expect((await as(a).get(`/pieces/${res.body.id}`)).body).toMatchObject({ status: 'failed', step: 'script', error: 'El guion no vino en el formato esperado' });
+  });
+});
+
 describe('approval panel', () => {
   it('serves the page and script with a strict CSP', async () => {
     const page = await request(app.getHttpServer()).get('/panel');
@@ -187,5 +266,31 @@ describe('approval panel', () => {
     const js = await request(app.getHttpServer()).get('/panel/app.js');
     expect(js.headers['content-type']).toMatch(/javascript/);
     expect(js.text).not.toContain('innerHTML');
+  });
+});
+
+describe('single-PC mode', () => {
+  it('runs queued pieces from PostgreSQL without Redis', async () => {
+    const { startDbWorker } = await import('../src/queue/db-worker');
+    const { DbRunQueue } = await import('../src/queue/run-queue');
+    const db = new TenantDb(runtimePool);
+    const localPipeline = new CreativePipeline(db, new DbRunQueue());
+    const created = await localPipeline.create(a.orgId, a.userId, a.projects['bluemoney']!, { idempotencyKey: 'local-0001', topic: 'Kappa' });
+    const stop = startDbWorker(db, runner, a.orgId, (o, r) => localPipeline.onRunFinished(o, r), 50);
+    try {
+      for (let i = 0; i < 100; i++) {
+        const piece = (await as(a).get(`/pieces/${created.piece.id}`)).body;
+        if (piece.status !== 'in_progress') break;
+        await new Promise((r) => setTimeout(r, 50));
+      }
+    } finally {
+      await stop();
+    }
+    expect((await as(a).get(`/pieces/${created.piece.id}`)).body.status).toBe('awaiting_approval');
+  });
+
+  it('boots without REDIS_URL in db mode and requires it otherwise', () => {
+    expect(loadConfig({ DATABASE_URL: appUrl, QUEUE_DRIVER: 'db' }).QUEUE_DRIVER).toBe('db');
+    expect(() => loadConfig({ DATABASE_URL: appUrl })).toThrow(/REDIS_URL/);
   });
 });
