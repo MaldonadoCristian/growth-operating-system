@@ -47,3 +47,8 @@ Formato: contexto → decisión → consecuencias. Diagnóstico completo (Fase 0
 - **Contexto:** Cristian quiere usar el sistema ya, en su PC con Windows, y contratar el VPS cuando la automatización esté afinada.
 - **Decisión:** `QUEUE_DRIVER=db` reemplaza Redis/BullMQ: las ejecuciones ya quedan `queued` en PostgreSQL y la API las toma con un bucle interno para una organización (`LOCAL_WORKER_ORG_ID`). La API escucha solo en `127.0.0.1`. `platform/scripts/windows/iniciar.bat` levanta panel + agentes y el worker de GOS, y abre el panel.
 - **Consecuencias:** funciona mientras la PC está prendida; los pedidos diarios se disparan desde el panel. En el VPS se vuelve a `bullmq` sin cambiar código.
+
+## ADR-011 · Fuentes reales y costo por pieza (12/12/2026)
+- **Contexto:** la primera pieza real costó US$1,13 y el control de calidad la frenó por falta de fuentes: la investigación no tenía acceso a internet.
+- **Decisión:** el agente de investigación usa la búsqueda web del servidor de Claude (`web_search_20260318`, máximo 5 búsquedas, US$0,01 cada una) y el provider agrega al final las URLs citadas. Si el turno se pausa (`pause_turn`), se retoma hasta 4 veces. Investigación, dirección creativa y control de calidad pasan a esfuerzo `medium`; el modelo no cambia. El costo de búsqueda entra en la liquidación del presupuesto.
+- **A medir:** costo por pieza después del cambio, con las próximas piezas reales.

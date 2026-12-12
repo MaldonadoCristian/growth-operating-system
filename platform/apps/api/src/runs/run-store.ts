@@ -13,7 +13,7 @@ export interface RunRequest {
   requestedBy: string;
   /** Who asked: a person (API) or the system (pipeline). */
   actorType: 'human' | 'system';
-  input: { brief: string; context?: Record<string, unknown> | undefined; format?: string };
+  input: { brief: string; context?: Record<string, unknown> | undefined; format?: string; web_search?: number };
   contentPieceId?: string;
   pipelineStep?: string;
 }

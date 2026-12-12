@@ -17,7 +17,7 @@ interface ClaimedRun {
   systemPrompt: string;
   reserve: number;
   budgetId: string;
-  input: { brief: string; context?: Record<string, unknown>; format?: string };
+  input: { brief: string; context?: Record<string, unknown>; format?: string; web_search?: number };
   skills: { name: string; instructions: string }[];
 }
 
@@ -63,6 +63,7 @@ export class AgentRunner {
         prompt: composePrompt(run.input),
         maxTokens: MAX_OUTPUT_TOKENS,
         jsonSchema: run.input.format ? OUTPUT_FORMATS[run.input.format] : undefined,
+        webSearchMaxUses: run.input.web_search,
       });
       const cost = costUsd(result.model, result.usage);
       await this.db.withTenant(orgId, async (c) => {
@@ -158,5 +159,6 @@ function describeError(error: unknown): string {
 }
 
 function totalInput(u: TokenUsage): number {
+  // Web search result tokens are already part of input_tokens.
   return u.inputTokens + (u.cacheWriteTokens ?? 0) + (u.cacheReadTokens ?? 0);
 }

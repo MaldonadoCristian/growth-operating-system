@@ -15,6 +15,8 @@ export const STEP_AGENT: Record<Step, string> = {
   review: 'quality-control',
 };
 export const MAX_REVISIONS = 3;
+/** Web searches per research run (US$0.01 each plus the result tokens). */
+export const RESEARCH_MAX_SEARCHES = 5;
 const SYSTEM_ACTOR = 'creative-pipeline';
 
 export interface PieceRow {
@@ -55,8 +57,9 @@ export function stepInput(step: Step, piece: PieceRow, recentTopics: string[], f
             recentTopics.length ? ` Evitá repetir estos temas recientes: ${recentTopics.join('; ')}.` : ''
           }`;
       return {
-        brief: `${topic}\nInvestigá la historia para un Reel documental de 30–45 segundos: hechos clave con fechas, el ángulo más interesante, y qué datos hay que verificar en una fuente antes de publicar (marcalos como [VERIFICAR]). No inventes datos.\nTerminá con una línea exacta: TEMA ELEGIDO: <título corto>`,
+        brief: `${topic}\nInvestigá la historia para un Reel documental de 30–45 segundos con la búsqueda web: hechos clave con fechas, el ángulo más interesante y, para cada dato, la fuente (título y URL). Preferí fuentes primarias o medios confiables (sitio oficial de la marca, museos, prensa reconocida); Wikipedia solo como punto de partida. Lo que no puedas respaldar con una fuente, marcalo [SIN FUENTE] y no lo uses como dato central. Sé breve: hechos y fuentes, sin relleno.\nTerminá con una línea exacta: TEMA ELEGIDO: <título corto>`,
         context,
+        web_search: RESEARCH_MAX_SEARCHES,
       };
     }
     case 'brief':
@@ -75,7 +78,7 @@ Formato (JSON, lo produce el video automáticamente):
 - "pillar": uno de los pilares del perfil de marca (su id).
 - visual.kind: "text_card" (on_screen de 2 a 5 palabras), "image" (query descriptiva en inglés, images 1–4) o "motion" (motion.type kinetic, counter, swatches, list o timeline, con motion.lines). Campos que no aplican: "" o []. images: 1 si no es imagen.
 - visual.proposal: qué se ve y por qué. Nunca presentes una imagen generada como foto histórica real.
-- "sources": fuente real (título, URL, qué respalda) para cada dato verificable; si no la tenés, no digas el dato.
+- "sources": las fuentes de la investigación (título, URL, qué respalda) para cada dato que uses; no uses datos marcados [SIN FUENTE] ni inventes URLs.
 - "voice_direction": etiqueta de interpretación por escena, ej. {"scene":"1","tag":"[intrigued]"} y una con scene "cta".
 - "cta": el cierre de la marca. "caption": 2 a 4 líneas con una pregunta. "hashtags": los de la marca.`,
         format: 'gos_script',

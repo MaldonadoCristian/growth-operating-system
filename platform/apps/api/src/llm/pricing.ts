@@ -22,10 +22,13 @@ export interface TokenUsage {
   /** 5-minute cache writes cost 1.25x input; cache reads cost 0.1x input. */
   cacheWriteTokens?: number;
   cacheReadTokens?: number;
+  /** Server-side web searches, US$10 per 1,000. */
+  webSearches?: number;
 }
 
 export function costUsd(model: string, usage: TokenUsage): number {
   const p = priceOf(model);
   const input = usage.inputTokens + 1.25 * (usage.cacheWriteTokens ?? 0) + 0.1 * (usage.cacheReadTokens ?? 0);
-  return Number(((input * p.input + usage.outputTokens * p.output) / 1_000_000).toFixed(6));
+  const searches = (usage.webSearches ?? 0) * 0.01;
+  return Number(((input * p.input + usage.outputTokens * p.output) / 1_000_000 + searches).toFixed(6));
 }

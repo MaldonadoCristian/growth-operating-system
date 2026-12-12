@@ -132,6 +132,8 @@ describe('creative pipeline', () => {
     const agents = provider.requests.map((r) => /Role: ([a-z ]+)\./.exec(r.system)?.[1]);
     expect(agents).toEqual(['researcher', 'creative director', 'scriptwriter', 'quality control']);
     expect(provider.requests[0]!.prompt).toContain('Tono documental, vos.');
+    expect(provider.requests[0]!.webSearchMaxUses).toBe(5); // only research searches the web
+    expect(provider.requests.slice(1).every((r) => r.webSearchMaxUses === undefined)).toBe(true);
     expect(provider.requests[2]!.prompt).toContain('salida 2'); // the brief reaches the scriptwriter
     expect(provider.requests[2]!.jsonSchema).toBeDefined(); // the script comes back structured
     expect(provider.requests[2]!.prompt).toContain('Entre 80 y 170 palabras');

@@ -10,6 +10,8 @@ export interface ModelRequest {
   maxTokens: number;
   /** Structured output: the reply is JSON matching this schema. */
   jsonSchema?: Record<string, unknown> | undefined;
+  /** Server-side web search with at most this many searches (billed per search). */
+  webSearchMaxUses?: number | undefined;
 }
 
 export interface ModelResult {
