@@ -69,11 +69,12 @@ def _find_item_for_job(job_id: str):
 
 def _produce_steps() -> dict[str, Callable]:
     from gos.copywriter import build_caption
+    from gos.images.select import auto_select
     from gos.qa import run_qa
     from gos.video.assets import prepare
     from gos.video.render import render
     from gos.voice.engine import generate
-    return {"voice": generate, "assets": prepare, "render": render, "qa": run_qa, "caption": build_caption}
+    return {"voice": generate, "images": auto_select, "assets": prepare, "render": render, "qa": run_qa, "caption": build_caption}
 
 
 def process_job(job: dict[str, Any], steps: dict[str, Callable] | None = None) -> dict[str, Any]:
@@ -102,6 +103,11 @@ def process_job(job: dict[str, Any], steps: dict[str, Callable] | None = None) -
             # La aprobación la dio una persona en el Core; GOS registra quién fue.
             s.approve(item, f"{job['approvedBy']} (aprobado en el panel)")
         steps["voice"](Item(item.id))
+        if "images" in steps:
+            try:   # fotos con licencia comercial (Openverse / Wikimedia); si falla, quedan las de respaldo
+                steps["images"](Item(item.id))
+            except Exception as exc:  # noqa: BLE001
+                print(f"  ! búsqueda de imágenes falló: {exc}", flush=True)
         steps["assets"](Item(item.id))
         steps["render"](Item(item.id))
         qa = steps["qa"](Item(item.id))

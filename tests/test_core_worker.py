@@ -24,7 +24,7 @@ def _steps(calls, passed=True):
         return fn
     qa = {"passed": passed, "publishable": passed, "duration": 41.0,
           "checks": [{"check": "loudness", "ok": passed}]}
-    return {"voice": rec("voice"), "assets": rec("assets"), "render": rec("render"), "qa": rec("qa", qa),
+    return {"voice": rec("voice"), "images": rec("images"), "assets": rec("assets"), "render": rec("render"), "qa": rec("qa", qa),
             "caption": rec("caption")}
 
 
@@ -35,7 +35,7 @@ def test_produces_an_approved_script_and_records_who_approved():
     item = Item(body["gosContentId"])
     assert item.data["approval"]["by"] == "Cristian (aprobado en el panel)"
     assert item.data["core_job_id"] == "job-1"
-    assert [c[0] for c in calls] == ["voice", "assets", "render", "qa", "caption"]
+    assert [c[0] for c in calls] == ["voice", "images", "assets", "render", "qa", "caption"]
     assert calls[0][1] == "SCRIPT_APPROVED"
 
 
@@ -112,3 +112,15 @@ def test_accepts_the_exact_shape_the_core_sends():
     job["script"]["voice_direction"] = {"1": "[intrigued]", "cta": "[softly]"}
     body = core_worker.process_job(job, _steps([]))
     assert body["status"] == "qa_passed", body
+
+
+def test_image_search_failure_does_not_stop_production():
+    calls = []
+    steps = _steps(calls)
+
+    def boom(item):
+        raise RuntimeError("sin red")
+    steps["images"] = boom
+    body = core_worker.process_job(_job(), steps)
+    assert body["status"] == "qa_passed"
+    assert "assets" in [c[0] for c in calls]
