@@ -39,10 +39,19 @@ export class BullRunQueue implements RunQueue {
  * The runner records failures on the run itself, so jobs are not retried by
  * BullMQ: a retry would be skipped anyway because the run is no longer queued.
  */
-export function startRunWorker(redisUrl: string, runner: AgentRunner, concurrency = 2): Worker<RunJob> {
+export function startRunWorker(
+  redisUrl: string,
+  runner: AgentRunner,
+  concurrency = 2,
+  onFinished?: (orgId: string, runId: string) => Promise<void>,
+): Worker<RunJob> {
   return new Worker<RunJob>(
     AGENT_RUNS_QUEUE,
-    async (job: Job<RunJob>) => runner.execute(job.data.orgId, job.data.runId),
+    async (job: Job<RunJob>) => {
+      const outcome = await runner.execute(job.data.orgId, job.data.runId);
+      await onFinished?.(job.data.orgId, job.data.runId);
+      return outcome;
+    },
     { connection: { url: redisUrl, maxRetriesPerRequest: null }, concurrency },
   );
 }

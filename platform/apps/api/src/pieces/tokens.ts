@@ -1,0 +1,1 @@
+export const CREATIVE_PIPELINE = Symbol('CREATIVE_PIPELINE');

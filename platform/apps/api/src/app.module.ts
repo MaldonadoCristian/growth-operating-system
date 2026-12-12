@@ -6,6 +6,10 @@ import { AuthGuard } from './auth/auth';
 import { APP_CONFIG, type AppConfig } from './config';
 import { TenantDb } from './db/tenant-db';
 import { HealthController } from './health/health.controller';
+import { PanelController } from './panel/panel.controller';
+import { PiecesController } from './pieces/pieces.controller';
+import { CreativePipeline } from './pieces/pipeline';
+import { CREATIVE_PIPELINE } from './pieces/tokens';
 import { ProjectsController } from './projects/projects.controller';
 import { BullRunQueue, RUN_QUEUE, type RunQueue } from './queue/run-queue';
 import { RunsController } from './runs/runs.controller';
@@ -22,7 +26,7 @@ export class AppModule implements OnApplicationShutdown {
   static forRoot(config: AppConfig): DynamicModule {
     return {
       module: AppModule,
-      controllers: [HealthController, ProjectsController, AgentsController, RunsController],
+      controllers: [HealthController, ProjectsController, AgentsController, RunsController, PiecesController, PanelController],
       providers: [
         { provide: APP_CONFIG, useValue: config },
         { provide: PG_POOL, useFactory: () => new Pool({ connectionString: config.DATABASE_URL, max: 10 }) },
@@ -32,6 +36,10 @@ export class AppModule implements OnApplicationShutdown {
           useFactory: () => new Redis(config.REDIS_URL, { lazyConnect: false, maxRetriesPerRequest: 2 }),
         },
         { provide: RUN_QUEUE, useFactory: () => new BullRunQueue(config.REDIS_URL) },
+        {
+          provide: CREATIVE_PIPELINE, inject: [TENANT_DB, RUN_QUEUE],
+          useFactory: (db: TenantDb, queue: RunQueue) => new CreativePipeline(db, queue),
+        },
         { provide: AuthGuard, inject: [TENANT_DB], useFactory: (db: TenantDb) => new AuthGuard(db) },
       ],
     };

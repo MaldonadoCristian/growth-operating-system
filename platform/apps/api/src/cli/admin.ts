@@ -1,4 +1,6 @@
+import { readFile } from 'node:fs/promises';
 import { parseArgs } from 'node:util';
+import { recordAudit } from '../audit/audit-log';
 import { Pool } from 'pg';
 import { issueToken, provisionOrganization, syncAgents, syncSkills } from '../agents/provisioning';
 import { readSkillTree } from '../agents/skill-files';
@@ -8,7 +10,8 @@ const USAGE = `Usage (DATABASE_OWNER_URL must be set):
   admin provision   --org-slug bluemoney --org-name Bluemoney --email you@example.com --name "Your Name" [--monthly-cap 30]
   admin sync-agents --org <uuid>
   admin sync-skills --org <uuid> --dir <folder with */SKILL.md>
-  admin issue-token --org <uuid> --user <uuid> --label laptop`;
+  admin issue-token --org <uuid> --user <uuid> --label laptop
+  admin set-brand   --org <uuid> --file brands/bluemoney/brand.yaml [--project <slug>] (default: every project)`;
 
 async function main(): Promise<void> {
   const [command, ...rest] = process.argv.slice(2);
@@ -17,7 +20,7 @@ async function main(): Promise<void> {
     options: {
       'org-slug': { type: 'string' }, 'org-name': { type: 'string' }, email: { type: 'string' }, name: { type: 'string' },
       'monthly-cap': { type: 'string', default: '30' }, org: { type: 'string' }, dir: { type: 'string' },
-      user: { type: 'string' }, label: { type: 'string', default: 'cli' },
+      user: { type: 'string' }, label: { type: 'string', default: 'cli' }, file: { type: 'string' }, project: { type: 'string' },
     },
   });
   const url = process.env.DATABASE_OWNER_URL;
@@ -54,6 +57,17 @@ async function main(): Promise<void> {
       case 'issue-token':
         console.log(await issueToken(db, need('org'), need('user'), need('label')));
         break;
+      case 'set-brand': {
+        const text = await readFile(need('file'), 'utf8');
+        const project = values.project ?? null;
+        const n = await db.withTenant(need('org'), async (c) => {
+          const r = await c.query('UPDATE projects SET brand_profile = $1 WHERE $2::text IS NULL OR slug = $2', [text, project]);
+          await recordAudit(c, { actorType: 'system', actorId: 'admin-cli', action: 'project.brand_updated', payload: { project, projects: r.rowCount } });
+          return r.rowCount;
+        });
+        console.log(`brand profile set on ${n} project(s)`);
+        break;
+      }
       default:
         console.log(USAGE);
         process.exitCode = command ? 1 : 0;

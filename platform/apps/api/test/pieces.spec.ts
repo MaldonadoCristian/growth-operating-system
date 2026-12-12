@@ -1,0 +1,191 @@
+import 'reflect-metadata';
+import type { INestApplication } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { Pool } from 'pg';
+import request from 'supertest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { hashApiToken } from '../src/auth/api-token';
+import { provisionOrganization, type ProvisionResult } from '../src/agents/provisioning';
+import { AppModule } from '../src/app.module';
+import { loadConfig } from '../src/config';
+import { TenantDb } from '../src/db/tenant-db';
+import type { ModelProvider, ModelRequest, ModelResult } from '../src/llm/model-provider';
+import { CreativePipeline } from '../src/pieces/pipeline';
+import { RUN_QUEUE, type RunJob, type RunQueue } from '../src/queue/run-queue';
+import { AgentRunner } from '../src/runs/agent-runner';
+import { appPool, appUrl, ownerUrl, resetDatabase } from './helpers';
+
+class FakeProvider implements ModelProvider {
+  requests: ModelRequest[] = [];
+  fail = false;
+  async complete(req: ModelRequest): Promise<ModelResult> {
+    this.requests.push(req);
+    if (this.fail) throw new Error('upstream down');
+    const text = req.system.includes('Role: researcher')
+      ? 'Hechos: Detroit, 1889 [VERIFICAR]\nTEMA ELEGIDO: Carhartt, del ferrocarril al rap'
+      : `salida ${this.requests.length}`;
+    return { text, model: req.model, stopReason: 'end_turn', usage: { inputTokens: 100, outputTokens: 50 } };
+  }
+}
+
+class MemoryQueue implements RunQueue {
+  jobs: RunJob[] = [];
+  async enqueue(job: RunJob) { this.jobs.push(job); }
+  async close() {}
+}
+
+let app: INestApplication;
+let ownerPool: Pool;
+let runtimePool: Pool;
+let a: ProvisionResult;
+let b: ProvisionResult;
+let operatorToken: string;
+const queue = new MemoryQueue();
+const provider = new FakeProvider();
+let runner: AgentRunner;
+let pipeline: CreativePipeline;
+
+const as = (org: ProvisionResult, token = org.token) => ({
+  get: (p: string) => request(app.getHttpServer()).get(p).set('authorization', `Bearer ${token}`).set('x-organization-id', org.orgId),
+  post: (p: string) => request(app.getHttpServer()).post(p).set('authorization', `Bearer ${token}`).set('x-organization-id', org.orgId),
+  put: (p: string) => request(app.getHttpServer()).put(p).set('authorization', `Bearer ${token}`).set('x-organization-id', org.orgId),
+});
+
+/** Plays the worker: run every queued job and advance its piece, until the queue is empty. */
+async function drain(): Promise<number> {
+  let n = 0;
+  while (queue.jobs.length) {
+    const job = queue.jobs.shift()!;
+    await runner.execute(job.orgId, job.runId);
+    await pipeline.onRunFinished(job.orgId, job.runId);
+    n++;
+  }
+  return n;
+}
+
+beforeAll(async () => {
+  await resetDatabase();
+  ownerPool = new Pool({ connectionString: ownerUrl, max: 2 });
+  const ownerDb = new TenantDb(ownerPool);
+  const base = { ownerName: 'Founder', monthlyCapUsd: 30 };
+  a = await provisionOrganization(ownerDb, ownerPool, { ...base, orgSlug: 'bluemoney', orgName: 'Bluemoney', ownerEmail: 'founder@example.com' });
+  b = await provisionOrganization(ownerDb, ownerPool, { ...base, orgSlug: 'cliente-x', orgName: 'Cliente X', ownerEmail: 'otro@example.com' });
+  operatorToken = 'bmc_operator-token-for-tests';
+  await ownerDb.withTenant(a.orgId, async (c) => {
+    const id = (await c.query<{ id: string }>('SELECT gen_random_uuid() AS id')).rows[0]!.id;
+    await c.query("INSERT INTO users (id, email, display_name) VALUES ($1, 'op@example.com', 'Operador')", [id]);
+    await c.query("INSERT INTO memberships (organization_id, user_id, role) VALUES ($1, $2, 'operator')", [a.orgId, id]);
+    await c.query("INSERT INTO api_tokens (user_id, token_hash, label) VALUES ($1, $2, 'test')", [id, hashApiToken(operatorToken)]);
+  });
+  const config = loadConfig({ DATABASE_URL: appUrl, REDIS_URL: process.env.REDIS_URL ?? 'redis://localhost:6379' });
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule.forRoot(config)] })
+    .overrideProvider(RUN_QUEUE).useValue(queue).compile();
+  app = moduleRef.createNestApplication();
+  await app.init();
+  runtimePool = appPool();
+  const db = new TenantDb(runtimePool);
+  runner = new AgentRunner(db, provider);
+  pipeline = new CreativePipeline(db, queue);
+});
+
+afterAll(async () => {
+  await app?.close();
+  await ownerPool?.end();
+  await runtimePool?.end();
+});
+
+describe('creative pipeline', () => {
+  let pieceId: string;
+
+  it('runs research → brief → script → review and stops for a person', async () => {
+    const project = a.projects['streetwear-culture']!;
+    await as(a).put(`/projects/${project}/brand`).send({ brandProfile: 'Tono documental, vos.', dailyPieces: 1 }).expect(200);
+    const res = await as(a, operatorToken).post(`/projects/${project}/pieces`).send({ idempotencyKey: 'piece-0001', notes: 'Algo de workwear' });
+    expect(res.status).toBe(202);
+    pieceId = res.body.id;
+    expect(await drain()).toBe(4);
+
+    const agents = provider.requests.map((r) => /Role: ([a-z ]+)\./.exec(r.system)?.[1]);
+    expect(agents).toEqual(['researcher', 'creative director', 'scriptwriter', 'quality control']);
+    expect(provider.requests[0]!.prompt).toContain('Tono documental, vos.');
+    expect(provider.requests[2]!.prompt).toContain('salida 2'); // the brief reaches the scriptwriter
+
+    const piece = (await as(a).get(`/pieces/${pieceId}`)).body;
+    expect(piece).toMatchObject({ status: 'awaiting_approval', step: 'done', topic: 'Carhartt, del ferrocarril al rap', script: 'salida 3', review: 'salida 4' });
+    expect(piece.cost_usd).toBeGreaterThan(0);
+    expect(piece).not.toHaveProperty('idempotency_key');
+    const listed = (await as(a).get('/pieces?status=awaiting_approval')).body;
+    expect(listed.map((p: { id: string }) => p.id)).toContain(pieceId);
+  });
+
+  it('ignores a duplicate finish signal', async () => {
+    const runs = await as(a).get(`/projects/${a.projects['streetwear-culture']}/agent-runs`);
+    const before = runs.body.length;
+    for (const r of runs.body) await pipeline.onRunFinished(a.orgId, r.id);
+    expect(queue.jobs).toHaveLength(0);
+    expect((await as(a).get(`/projects/${a.projects['streetwear-culture']}/agent-runs`)).body).toHaveLength(before);
+  });
+
+  it('lets only admins decide, and sends requested changes back to the scriptwriter', async () => {
+    expect((await as(a, operatorToken).post(`/pieces/${pieceId}/decision`).send({ decision: 'approved' })).status).toBe(403);
+    expect((await as(a).post(`/pieces/${pieceId}/decision`).send({ decision: 'changes_requested' })).status).toBe(400);
+    await as(a).post(`/pieces/${pieceId}/decision`).send({ decision: 'changes_requested', comment: 'Hook más corto' }).expect(200);
+    expect(await drain()).toBe(2); // script again, then review
+    const rewrite = provider.requests.at(-2)!;
+    expect(rewrite.prompt).toContain('Hook más corto');
+    expect(rewrite.prompt).toContain('salida 3'); // previous script travels as context
+    const piece = (await as(a).get(`/pieces/${pieceId}`)).body;
+    expect(piece).toMatchObject({ status: 'awaiting_approval', revision: 1 });
+    expect(piece.approvals).toHaveLength(1);
+
+    await as(a).post(`/pieces/${pieceId}/decision`).send({ decision: 'approved', comment: 'Va' }).expect(200);
+    expect((await as(a).get(`/pieces/${pieceId}`)).body.status).toBe('approved');
+    expect((await as(a).post(`/pieces/${pieceId}/decision`).send({ decision: 'rejected' })).status).toBe(409);
+  });
+
+  it('hides pieces from other organizations', async () => {
+    expect((await as(b).get(`/pieces/${pieceId}`)).status).toBe(404);
+    expect((await as(b).post(`/pieces/${pieceId}/decision`).send({ decision: 'approved' })).status).toBe(404);
+  });
+
+  it('creates the daily pieces once per date', async () => {
+    const first = await as(a, operatorToken).post('/pieces/daily').send({ date: '2026-12-13' });
+    expect(first.status).toBe(200);
+    expect(first.body).toHaveLength(5);
+    expect(first.body.every((p: { created: boolean }) => p.created)).toBe(true);
+    const again = await as(a, operatorToken).post('/pieces/daily').send({ date: '2026-12-13' });
+    expect(again.body.every((p: { created: boolean }) => !p.created)).toBe(true);
+    expect(queue.jobs).toHaveLength(5);
+    queue.jobs = [];
+  });
+
+  it('marks the piece when a step fails or the budget is out', async () => {
+    provider.fail = true;
+    const project = a.projects['brand-stories']!;
+    const failed = await as(a).post(`/projects/${project}/pieces`).send({ idempotencyKey: 'piece-fail-1', topic: 'Levi’s 501' });
+    await drain();
+    provider.fail = false;
+    expect((await as(a).get(`/pieces/${failed.body.id}`)).body).toMatchObject({ status: 'failed', step: 'research' });
+
+    const month = new Date().toISOString().slice(0, 7);
+    await as(a).put(`/projects/${project}/budget`).send({ month, capUsd: 0 }).expect(200);
+    const blocked = await as(a).post(`/projects/${project}/pieces`).send({ idempotencyKey: 'piece-budget-1', topic: 'Lee' });
+    await drain();
+    const piece = (await as(a).get(`/pieces/${blocked.body.id}`)).body;
+    expect(piece.status).toBe('blocked_budget');
+    expect(piece.error).toMatch(/presupuesto/);
+  });
+});
+
+describe('approval panel', () => {
+  it('serves the page and script with a strict CSP', async () => {
+    const page = await request(app.getHttpServer()).get('/panel');
+    expect(page.status).toBe(200);
+    expect(page.headers['content-type']).toMatch(/text\/html/);
+    expect(page.headers['content-security-policy']).toContain("script-src 'self'");
+    expect(page.text).toContain('/panel/app.js');
+    const js = await request(app.getHttpServer()).get('/panel/app.js');
+    expect(js.headers['content-type']).toMatch(/javascript/);
+    expect(js.text).not.toContain('innerHTML');
+  });
+});
