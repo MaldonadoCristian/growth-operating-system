@@ -59,5 +59,5 @@ La computadora tiene que estar prendida a la hora programada. La nube de Claude 
 
 ## Límites a tener en cuenta
 
-- Instagram: 100 publicaciones por API cada 24 h por cuenta.
+- Instagram: 50 publicaciones por API cada 24 h por cuenta (límite vigente según Meta, 12/2026).
 - TikTok: 6 inicios de publicación por minuto por token; app sin auditar = privado y máx. 5 usuarios por día.
