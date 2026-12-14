@@ -31,14 +31,18 @@ def save(cal: dict[str, Any]) -> Path:
 
 
 def schedule(brand: str, ids: list[str], start: date, at: str = "19:00", every_days: int = 1,
-             platforms: tuple[str, ...] = PLATFORMS) -> dict[str, Any]:
-    """Asigna un horario a cada pieza (una por día por defecto). Re-programar una pieza reemplaza su turno."""
+             platforms: tuple[str, ...] = PLATFORMS, mode: str = "test",
+             dates: list[date] | None = None) -> dict[str, Any]:
+    """Asigna un horario a cada pieza (una por día por defecto, o las fechas de `dates` en orden).
+    Re-programar una pieza reemplaza su turno."""
+    if dates and len(dates) != len(ids):
+        raise ValueError("Tiene que haber una fecha por pieza.")
     cal = load(brand)
     slots = [s for s in cal["slots"] if s["id"] not in ids]
     for n, cid in enumerate(ids):
-        d = start + timedelta(days=n * every_days)
+        d = dates[n] if dates else start + timedelta(days=n * every_days)
         slots.append({"id": cid, "when": f"{d.isoformat()} {at}", "platforms": list(platforms),
-                      "mode": "test", "done": {}})
+                      "mode": mode, "done": {}})
     cal["slots"] = sorted(slots, key=lambda s: s["when"])
     save(cal)
     return cal

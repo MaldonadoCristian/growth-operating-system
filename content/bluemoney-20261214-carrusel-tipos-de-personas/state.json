@@ -1,0 +1,26 @@
+{
+  "id": "bluemoney-20261214-carrusel-tipos-de-personas",
+  "brand": "bluemoney",
+  "topic": "Carrusel: tipos de personas abriendo un fardo",
+  "pillar": "comunidad",
+  "notes": "",
+  "topic_key": "14bd9dcd9e275a8c",
+  "state": "READY_FOR_REVIEW",
+  "created_at": "2026-12-14T16:36:07+00:00",
+  "history": [
+    {
+      "at": "2026-12-14T16:36:07+00:00",
+      "state": "BRIEF",
+      "by": "system",
+      "note": "creado"
+    },
+    {
+      "at": "2026-12-14T16:36:08+00:00",
+      "state": "READY_FOR_REVIEW",
+      "by": "system",
+      "note": "carrusel importado (8 slides)"
+    }
+  ],
+  "artifacts": {},
+  "kind": "carousel"
+}

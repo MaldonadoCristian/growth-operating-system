@@ -155,9 +155,30 @@ def cmd_approve_publish(a):
 def cmd_schedule(a):
     from datetime import date
     from gos.publish import calendar
-    cal = calendar.schedule(a.brand, a.ids, date.fromisoformat(a.start), a.at, a.every,
-                            tuple(a.platform or calendar.PLATFORMS))
+    if not (a.start or a.dates):
+        raise SystemExit("Indicá --start o --dates.")
+    dates = [date.fromisoformat(d) for d in a.dates.split(",")] if a.dates else None
+    cal = calendar.schedule(a.brand, a.ids, date.fromisoformat(a.start or (a.dates or "").split(",")[0]), a.at,
+                            a.every, tuple(a.platform or calendar.PLATFORMS), mode=a.mode, dates=dates)
     _print(cal)
+
+
+def cmd_carousel_import(a):
+    import shutil
+    from pathlib import Path
+    from gos.state import Item
+    src = Path(a.slides)
+    slides = sorted(p for p in src.glob("slide-*") if p.suffix.lower() in (".png", ".jpg", ".jpeg"))
+    if not 2 <= len(slides) <= 10:
+        raise SystemExit(f"Un carrusel lleva de 2 a 10 slides (encontré {len(slides)} en {src}).")
+    it = Item.create(a.brand, a.topic, a.pillar, date=a.date)
+    it.path("slides").mkdir()
+    for p in slides:
+        shutil.copy2(p, it.path("slides", p.name))
+    it.path("caption.txt").write_text(Path(a.caption).read_text(encoding="utf-8").strip() + "\n", encoding="utf-8")
+    it.data["kind"] = "carousel"
+    it.transition("READY_FOR_REVIEW", note=f"carrusel importado ({len(slides)} slides)")
+    _print({"id": it.id, "state": it.state, "slides": len(slides)})
 
 
 def cmd_calendar(a):
@@ -235,12 +256,23 @@ def build_parser() -> argparse.ArgumentParser:
     apb.set_defaults(fn=cmd_approve_publish)
     sc = sub.add_parser("schedule", help="programar piezas en el calendario (una por día por defecto)")
     sc.add_argument("--brand", required=True)
-    sc.add_argument("--start", required=True, help="AAAA-MM-DD")
+    sc.add_argument("--start", help="AAAA-MM-DD (una pieza por día desde acá)")
+    sc.add_argument("--dates", help="fechas exactas separadas por coma, una por pieza: 2026-12-14,2026-12-16")
+    sc.add_argument("--mode", default="test", choices=["test", "live"],
+                    help="live = público (necesita GOS_PUBLISH_ALLOW_LIVE=yes); los carruseles sólo salen en live")
     sc.add_argument("--at", default="19:00", help="hora local HH:MM")
     sc.add_argument("--every", type=int, default=1, help="cada cuántos días")
     sc.add_argument("--platform", action="append", choices=["instagram", "tiktok"])
     sc.add_argument("ids", nargs="+")
     sc.set_defaults(fn=cmd_schedule)
+    ci = sub.add_parser("carousel-import", help="crear una pieza de carrusel a partir de slides ya diseñadas")
+    ci.add_argument("--brand", required=True)
+    ci.add_argument("--topic", required=True)
+    ci.add_argument("--pillar")
+    ci.add_argument("--slides", required=True, help="carpeta con slide-01.png, slide-02.png, ...")
+    ci.add_argument("--caption", required=True, help="archivo de texto con el caption")
+    ci.add_argument("--date", help="AAAAMMDD para el id (por defecto hoy)")
+    ci.set_defaults(fn=cmd_carousel_import)
     ca = sub.add_parser("calendar", help="ver el calendario de publicación")
     ca.add_argument("--brand", required=True)
     ca.set_defaults(fn=cmd_calendar)
