@@ -34,3 +34,12 @@ def test_relevance_filter_drops_unrelated_titles():
     assert relevant({"provider": "openverse", "title": "Man in work jacket on a winter street", "tags": []}, q)
     assert not relevant({"provider": "openverse", "title": "Bridal costume of wool velvet", "tags": []}, q)
     assert relevant({"provider": "pexels", "title": "anything"}, q)
+
+
+def test_pixabay_is_tried_first_when_key_present(monkeypatch):
+    from gos.images import search as s
+    monkeypatch.setattr(s, "_SEARCHERS", {
+        "pixabay": lambda q: [{"provider": "pixabay", "title": "work jacket, winter, street", "tags": []}],
+        "wikimedia": lambda q: [], "openverse": lambda q: []})
+    monkeypatch.setattr("gos.config.env", lambda k, d=None: "x" if k == "PIXABAY_API_KEY" else d)
+    assert s.search("work jacket winter street", ["openverse", "wikimedia"])[0]["provider"] == "pixabay"

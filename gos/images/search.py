@@ -20,7 +20,8 @@ from gos import config
 UA = "GOSContentFactory/0.1 (editorial image licensing lookup)"
 OPENVERSE = "https://api.openverse.org/v1/images/"
 ALLOWED = {"cc0": "CC0", "pdm": "Dominio público", "by": "CC BY", "by-sa": "CC BY-SA"}
-DOWNLOAD_HOSTS = {"upload.wikimedia.org", "live.staticflickr.com", "images.pexels.com"}
+DOWNLOAD_HOSTS = {"upload.wikimedia.org", "live.staticflickr.com", "images.pexels.com", "pixabay.com",
+                  "cdn.pixabay.com"}
 
 
 class ImageSearchError(Exception):
@@ -178,17 +179,44 @@ def search_pexels(query: str, limit: int = 15) -> list[dict[str, Any]]:
              "landing": ph.get("url") or ""} for ph in r.json().get("photos", [])]
 
 
-_SEARCHERS = {"pexels": lambda q: search_pexels(q), "wikimedia": lambda q: search_wikimedia(q),
+PIXABAY = "https://pixabay.com/api/"
+
+
+def search_pixabay(query: str, limit: int = 30) -> list[dict[str, Any]]:
+    """Pixabay (Content License: uso comercial gratis, sin atribución obligatoria). Necesita PIXABAY_API_KEY.
+    Sus condiciones piden descargar la imagen (no enlazarla): GOS la guarda en assets/stock."""
+    from gos import config as _c
+    import requests
+
+    key = _c.env("PIXABAY_API_KEY")
+    if not key:
+        return []
+    r = requests.get(PIXABAY, params={"key": key, "q": query[:100], "image_type": "photo", "safesearch": "true",
+                                      "per_page": limit, "min_width": 1000},
+                     headers={"User-Agent": UA}, timeout=40)
+    if r.status_code != 200:
+        raise ImageSearchError(f"Pixabay respondió {r.status_code}")
+    out = [{"provider": "pixabay", "id": str(h["id"]), "title": h.get("tags") or query,
+            "tags": [t.strip() for t in (h.get("tags") or "").split(",")],
+            "url": h.get("largeImageURL") or h["webformatURL"], "width": h.get("imageWidth"),
+            "height": h.get("imageHeight"), "source": "pixabay", "creator": h.get("user") or "desconocido",
+            "license": "Licencia de contenido de Pixabay", "license_url": "https://pixabay.com/service/license-summary/",
+            "landing": h.get("pageURL") or ""} for h in r.json().get("hits", [])]
+    out.sort(key=lambda c: (c["height"] or 1) / (c["width"] or 1) >= 1, reverse=True)
+    return out
+
+
+_SEARCHERS = {"pixabay": lambda q: search_pixabay(q), "pexels": lambda q: search_pexels(q), "wikimedia": lambda q: search_wikimedia(q),
               "openverse": lambda q: search_openverse(q)}
 
 
 def search(query: str, providers: list[str] | None = None) -> list[dict[str, Any]]:
     errors = []
     provs = providers or ["wikimedia", "openverse"]
-    if "pexels" not in provs:
-        from gos import config as _c
-        if _c.env("PEXELS_API_KEY"):
-            provs = ["pexels", *provs]
+    from gos import config as _c
+    for prov, var in (("pexels", "PEXELS_API_KEY"), ("pixabay", "PIXABAY_API_KEY")):
+        if prov not in provs and _c.env(var):
+            provs = [prov, *provs]
     for q in query_variants(query):
         for prov in provs:
             try:
