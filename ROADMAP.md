@@ -14,4 +14,6 @@ Cada fase cierra con un *gate* verificable. Roadmap del MVP de GOS: [docs/ROADMA
 | 7 | Performance Intelligence: métricas 24 h / 7 d, experimentos, aprendizaje | Informe semanal automático | Pendiente |
 | 8 | Agency Mode: clientes externos, App Review de Meta, facturación | Primer cliente externo | Pendiente |
 
+| C1 | Inventario y ventas: fardos, prendas, ventas, cobros, rentabilidad por fardo | Doble venta imposible y rentabilidad del fardo de referencia calculada en tests | 🔄 en revisión: API y tests. Falta pantalla en el panel e importación |
+
 Acciones humanas en paralelo: auditoría de TikTok, auditoría de la API de YouTube, cuentas profesionales de Instagram, VPS, plan de ElevenLabs para 150 piezas/mes, Python 3.12 en la PC.
