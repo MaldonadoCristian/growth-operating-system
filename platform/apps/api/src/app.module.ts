@@ -6,6 +6,8 @@ import { AuthGuard } from './auth/auth';
 import { APP_CONFIG, type AppConfig } from './config';
 import { TenantDb } from './db/tenant-db';
 import { HealthController } from './health/health.controller';
+import { InventoryController } from './inventory/inventory.controller';
+import { SalesController } from './inventory/sales.controller';
 import { PanelController } from './panel/panel.controller';
 import { PiecesController } from './pieces/pieces.controller';
 import { CreativePipeline } from './pieces/pipeline';
@@ -27,7 +29,8 @@ export class AppModule implements OnApplicationShutdown {
   static forRoot(config: AppConfig): DynamicModule {
     return {
       module: AppModule,
-      controllers: [HealthController, ProjectsController, AgentsController, RunsController, PiecesController, PanelController, ProductionController],
+      controllers: [HealthController, ProjectsController, AgentsController, RunsController, PiecesController, PanelController, ProductionController,
+        InventoryController, SalesController],
       providers: [
         { provide: APP_CONFIG, useValue: config },
         { provide: PG_POOL, useFactory: () => new Pool({ connectionString: config.DATABASE_URL, max: 10 }) },

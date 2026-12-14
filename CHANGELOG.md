@@ -11,5 +11,6 @@
 - Fase 5: el guionista entrega el guion en el formato de GOS (salida estructurada), el panel lo muestra legible, y aprobarlo crea un trabajo de producción. `python -m gos core-worker` lo toma, produce el video con los topes de voz de GOS e informa el resultado (QA aprobado, QA con problemas o error). CLI `admin create-worker`.
 - Investigación con búsqueda web (máximo 5 búsquedas por pieza) y fuentes citadas al final; menos razonamiento (effort medium) en investigación, dirección creativa y control de calidad para bajar el costo por pieza.
 - Modo una sola PC (`QUEUE_DRIVER=db`) e `iniciar.bat` para Windows.
+- Inventario y ventas (migración 0005): fardos, costos por fardo, prendas con SKU único, historial de estados automático e inmodificable, precios con historial, clientes, ventas con reserva y vencimiento, cobros parciales idempotentes y bloqueo de doble venta en la base de datos. Vista `bale_profitability` con costo por prenda, % comercializable, margen y recupero de la inversión. Endpoints `/inventory/*` y `/sales/*`. Ver `docs/INVENTARIO.md` y `DATABASE_SCHEMA.md`.
 ### Fixed
 - `docs/PUBLICACION.md`: el límite de Instagram por API es 50 publicaciones cada 24 h, no 100.
