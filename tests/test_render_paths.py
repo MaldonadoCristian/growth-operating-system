@@ -25,4 +25,12 @@ def test_query_variants_shorten_studio_queries():
     from gos.images.search import query_variants
     v = query_variants("brown duck canvas work jacket isolated product photo")
     assert v[0] == "brown duck canvas work jacket isolated product photo"
-    assert "brown duck canvas work" in v and "brown duck" in v
+    assert "brown duck canvas work" in v and "brown duck canvas" in v and "brown duck" not in v
+
+
+def test_relevance_filter_drops_unrelated_titles():
+    from gos.images.search import relevant
+    q = "work jacket worn outdoors winter street"
+    assert relevant({"provider": "openverse", "title": "Man in work jacket on a winter street", "tags": []}, q)
+    assert not relevant({"provider": "openverse", "title": "Bridal costume of wool velvet", "tags": []}, q)
+    assert relevant({"provider": "pexels", "title": "anything"}, q)

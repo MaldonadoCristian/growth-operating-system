@@ -69,6 +69,7 @@ def search_openverse(query: str, limit: int = 20) -> list[dict[str, Any]]:
             "width": w, "height": h, "source": it.get("source"), "creator": it.get("creator") or "desconocido",
             "license": ALLOWED[lic] + (f" {it['license_version']}" if it.get("license_version") else ""),
             "license_url": it.get("license_url") or "", "landing": it.get("foreign_landing_url") or "",
+            "tags": [t.get("name", "") for t in it.get("tags") or [] if isinstance(t, dict)],
         })
     # Preferir verticales y grandes (menos recorte en 9:16).
     out.sort(key=lambda c: ((c["height"] or 1) / (c["width"] or 1) >= 1, (c["width"] or 0) * (c["height"] or 0)),
@@ -128,24 +129,70 @@ _NOISE = {"isolated", "product", "photo", "photograph", "photography", "image", 
           "side", "by", "shot", "view", "black", "white", "plain", "detail", "archival"}
 
 
-def query_variants(query: str) -> list[str]:
-    """La query completa y versiones más cortas: los bancos libres exigen todas las palabras."""
+def _core_words(query: str) -> list[str]:
     words = query.split()
-    core = [w for w in words if w.lower().strip(",.") not in _NOISE] or words
+    return [w for w in words if w.lower().strip(",.") not in _NOISE] or words
+
+
+def query_variants(query: str) -> list[str]:
+    """La query completa y versiones más cortas (mínimo 3 palabras: con 2 aparece cualquier cosa)."""
+    core = _core_words(query)
     out: list[str] = []
-    for cand in (query, " ".join(core), " ".join(core[:4]), " ".join(core[:3]), " ".join(core[:2])):
+    for cand in (query, " ".join(core), " ".join(core[:4]), " ".join(core[:3])):
         cand = cand.strip()
         if cand and cand not in out:
             out.append(cand)
     return out
 
 
+def relevant(candidate: dict[str, Any], query: str) -> bool:
+    """El título/etiquetas de la foto tiene que mencionar al menos 2 palabras clave de la escena
+    (o la única, si hay una sola). Pexels busca por contenido de la imagen, así que no se filtra."""
+    if candidate.get("provider") == "pexels":
+        return True
+    text = (candidate.get("title", "") + " " + " ".join(candidate.get("tags") or [])).lower()
+    keys = {w.lower().strip(",.") for w in _core_words(query) if len(w) > 2}
+    hits = sum(1 for k in keys if k in text or k.rstrip("s") in text)
+    return hits >= min(2, len(keys))
+
+
+PEXELS = "https://api.pexels.com/v1/search"
+
+
+def search_pexels(query: str, limit: int = 15) -> list[dict[str, Any]]:
+    """Pexels (licencia Pexels: uso comercial gratis, sin atribución obligatoria). Necesita PEXELS_API_KEY."""
+    from gos import config as _c
+    import requests
+
+    key = _c.env("PEXELS_API_KEY")
+    if not key:
+        return []
+    r = requests.get(PEXELS, params={"query": query, "per_page": limit, "orientation": "portrait"},
+                     headers={"Authorization": key, "User-Agent": UA}, timeout=40)
+    if r.status_code != 200:
+        raise ImageSearchError(f"Pexels respondió {r.status_code}")
+    return [{"provider": "pexels", "id": str(ph["id"]), "title": ph.get("alt") or query,
+             "url": ph["src"].get("large2x") or ph["src"]["original"], "width": ph.get("width"),
+             "height": ph.get("height"), "source": "pexels", "creator": ph.get("photographer") or "desconocido",
+             "license": "Licencia Pexels", "license_url": "https://www.pexels.com/license/",
+             "landing": ph.get("url") or ""} for ph in r.json().get("photos", [])]
+
+
+_SEARCHERS = {"pexels": lambda q: search_pexels(q), "wikimedia": lambda q: search_wikimedia(q),
+              "openverse": lambda q: search_openverse(q)}
+
+
 def search(query: str, providers: list[str] | None = None) -> list[dict[str, Any]]:
     errors = []
+    provs = providers or ["wikimedia", "openverse"]
+    if "pexels" not in provs:
+        from gos import config as _c
+        if _c.env("PEXELS_API_KEY"):
+            provs = ["pexels", *provs]
     for q in query_variants(query):
-        for prov in providers or ["wikimedia", "openverse"]:
+        for prov in provs:
             try:
-                found = search_wikimedia(q) if prov == "wikimedia" else search_openverse(q)
+                found = [c for c in _SEARCHERS[prov](q) if relevant(c, query)]
                 if found:
                     return found
             except ImageSearchError as exc:
@@ -179,14 +226,20 @@ def download(candidate: dict[str, Any], dest_dir: Path) -> Path:
     name = re.sub(r"[^a-z0-9]+", "-", candidate["title"].lower())[:40].strip("-") or "imagen"
     path = dest_dir / f"{name}-{hashlib.sha1(candidate['url'].encode()).hexdigest()[:8]}{ext}"
     if not path.exists():
+        urls = [candidate["url"]]
+        if orig_url != candidate["url"] and (urlparse(orig_url).hostname or "") in DOWNLOAD_HOSTS:
+            urls.append(allowed_url(orig_url))   # si el thumb de Openverse falla (415/424), la original
         r = None
-        for attempt in range(4):     # upload.wikimedia.org devuelve 429 seguido: reintentar con pausa
-            r = requests.get(candidate["url"], headers={"User-Agent": UA}, timeout=60)
-            if r.status_code != 429:
+        for url in urls:
+            for attempt in range(4):     # upload.wikimedia.org devuelve 429 seguido: reintentar con pausa
+                r = requests.get(url, headers={"User-Agent": UA}, timeout=60)
+                if r.status_code != 429:
+                    break
+                time.sleep(20 * (attempt + 1))
+            if r.status_code == 200 and r.headers.get("content-type", "").startswith("image/"):
                 break
-            time.sleep(20 * (attempt + 1))
-        if r.status_code != 200 or not r.headers.get("content-type", "").startswith("image/"):
-            raise ImageSearchError(f"No pude descargar {candidate['url']} ({r.status_code})")
+        if r is None or r.status_code != 200 or not r.headers.get("content-type", "").startswith("image/"):
+            raise ImageSearchError(f"No pude descargar {candidate['url']} ({r.status_code if r else '-'})")
         dest_dir.mkdir(parents=True, exist_ok=True)
         path.write_bytes(r.content)
     return path

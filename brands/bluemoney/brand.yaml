@@ -141,6 +141,6 @@ music:
   volume_db: -21
   duck: true
 images:
-  providers: [openverse, wikimedia]        # pexels cuando haya PEXELS_API_KEY
+  providers: [openverse, wikimedia]        # con PEXELS_API_KEY en .env, Pexels se prueba primero
   allowed_licenses: [cc0, public domain, pd, cc by, cc by-sa]   # nada NC/ND ni fair use
 video: {width: 1080, height: 1920, fps: 30, min_seconds: 30, max_seconds: 75}
