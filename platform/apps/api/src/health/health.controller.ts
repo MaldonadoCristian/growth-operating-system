@@ -7,14 +7,14 @@ import { REDIS, TENANT_DB } from '../tokens';
 export class HealthController {
   constructor(
     @Inject(TENANT_DB) private readonly db: TenantDb,
-    @Inject(REDIS) private readonly redis: Redis,
+    @Inject(REDIS) private readonly redis: Redis | null,
   ) {}
 
   @Get()
-  async check(): Promise<{ status: 'ok'; db: 'ok'; redis: 'ok' }> {
+  async check(): Promise<{ status: 'ok'; db: 'ok'; redis: 'ok' | 'not_used' }> {
     const [db, redis] = await Promise.all([
       this.db.ping().catch(() => false),
-      this.redis.ping().then((r) => r === 'PONG').catch(() => false),
+      this.redis ? this.redis.ping().then((r) => r === 'PONG').catch(() => false) : Promise.resolve(true),
     ]);
     if (!db || !redis) {
       throw new HttpException(
@@ -22,6 +22,6 @@ export class HealthController {
         HttpStatus.SERVICE_UNAVAILABLE,
       );
     }
-    return { status: 'ok', db: 'ok', redis: 'ok' };
+    return { status: 'ok', db: 'ok', redis: this.redis ? 'ok' : 'not_used' };
   }
 }

@@ -111,6 +111,12 @@ def cmd_produce(a):
     _print({"state": Item(a.id).state})
 
 
+def cmd_core_worker(a):
+    from gos.core_worker import run
+    n = run(once=a.once, interval=a.interval)
+    _print({"processed": n})
+
+
 def cmd_status(a):
     from gos.state import Item, list_items
     if a.id:
@@ -248,6 +254,10 @@ def build_parser() -> argparse.ArgumentParser:
     pd.add_argument("--brand", required=True)
     pd.add_argument("--go", action="store_true")
     pd.set_defaults(fn=cmd_publish_due)
+    cw = sub.add_parser("core-worker", help="producir los guiones aprobados en el panel del Core")
+    cw.add_argument("--once", action="store_true", help="procesar a lo sumo un trabajo y salir")
+    cw.add_argument("--interval", type=int, default=60, help="segundos entre consultas cuando no hay trabajo")
+    cw.set_defaults(fn=cmd_core_worker)
     b = sub.add_parser("brands", help="listar marcas")
     b.set_defaults(fn=cmd_brands)
     return p

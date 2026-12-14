@@ -19,9 +19,9 @@ Modelo por defecto `claude-opus-5-5`. Tope = reserva máxima por ejecución cont
 | Key | Agente | Esfuerzo | Autonomía | Tope USD | Skills |
 |---|---|---|---|---|---|
 | `operating-director` | AI Operating Director | high | L2 | 1.5 | social-strategy, goals-and-kpis, campaign-and-launch-planning |
-| `research` | Research & Market Intelligence | high | L2 | 1.5 | audience-research, competitor-analysis, content-research-and-sourcing, trend-jacking, viral-reverse-engineering |
+| `research` | Research & Market Intelligence (con búsqueda web, máx. 5) | medium | L2 | 1.5 | audience-research, competitor-analysis, content-research-and-sourcing, trend-jacking, viral-reverse-engineering |
 | `strategy` | Content Strategist | high | L2 | 1.5 | content-pillars, brand-profile, social-strategy, goals-and-kpis |
-| `creative-director` | Creative Director | high | L2 | 1.5 | idea-generation-and-ideation, storytelling-and-narrative, brand-profile, voice-builder |
+| `creative-director` | Creative Director | medium | L2 | 1.5 | idea-generation-and-ideation, storytelling-and-narrative, brand-profile, voice-builder |
 | `copywriter` | Copywriter | medium | L2 | 0.6 | caption-writer, hook-writer, hashtag-strategy, writing-style-and-tone |
 | `scriptwriter` | Scriptwriter | medium | L2 | 0.8 | short-form-video-script, reels-script, tiktok-script, scripting-and-storyboarding |
 | `art-director` | Art Director | medium | L2 | 0.8 | image-prompt, thumbnail-design, design-and-templates, quote-cards-and-text-graphics |
@@ -31,5 +31,5 @@ Modelo por defecto `claude-opus-5-5`. Tope = reserva máxima por ejecución cont
 | `distribution` | Distribution & Publishing | low | L1 | 0.4 | platform-specs-and-validation, scheduling-and-queue, instagram-reels-publishing, tiktok-video-publishing, youtube-publishing-and-metadata |
 | `performance-analyst` | Performance Analyst | medium | L2 | 0.8 | analytics-and-reporting, experimentation-and-ab-testing, content-audit |
 | `project-manager` | Project Manager | low | L2 | 0.4 | content-calendar |
-| `quality-control` | Quality Control | high | L1 | 0.8 | platform-specs-and-validation, writing-style-and-tone, vervideo |
+| `quality-control` | Quality Control | medium | L1 | 0.8 | platform-specs-and-validation, writing-style-and-tone, vervideo |
 | `budget-manager` | Budget Manager | low | L1 | 0.4 | — |

@@ -9,6 +9,7 @@ import { AgentRunner } from './runs/agent-runner';
 /** Agent-run worker. Claude credentials: ANTHROPIC_API_KEY, or a profile from `ant auth login`. */
 async function main(): Promise<void> {
   const config = loadConfig();
+  if (!config.REDIS_URL) throw new Error('This worker needs REDIS_URL; with QUEUE_DRIVER=db the API runs the agents itself.');
   const pool = new Pool({ connectionString: config.DATABASE_URL, max: 5 });
   const db = new TenantDb(pool);
   const runner = new AgentRunner(db, new AnthropicProvider());

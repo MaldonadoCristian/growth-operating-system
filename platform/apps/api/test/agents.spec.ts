@@ -163,6 +163,7 @@ describe('pricing', () => {
     expect(costUsd('claude-opus-5-5', { inputTokens: 0, outputTokens: 0, cacheReadTokens: 1_000_000 })).toBeCloseTo(0.4, 6);
     expect(costUsd('claude-opus-5-5', { inputTokens: 0, outputTokens: 0, cacheWriteTokens: 1_000_000 })).toBeCloseTo(5, 6);
     expect(costUsd('some-future-model', { inputTokens: 1_000_000, outputTokens: 0 })).toBe(8);
+    expect(costUsd('claude-opus-5-5', { inputTokens: 0, outputTokens: 0, webSearches: 5 })).toBeCloseTo(0.05, 6);
   });
 });
 

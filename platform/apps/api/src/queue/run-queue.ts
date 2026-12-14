@@ -14,6 +14,12 @@ export interface RunQueue {
   close(): Promise<void>;
 }
 
+/** db mode: a run is already 'queued' in PostgreSQL; the in-process worker picks it up. */
+export class DbRunQueue implements RunQueue {
+  async enqueue(): Promise<void> {}
+  async close(): Promise<void> {}
+}
+
 /** jobId = run id: BullMQ ignores a second add for the same run. */
 export class BullRunQueue implements RunQueue {
   private readonly queue: Queue<RunJob>;

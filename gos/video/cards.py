@@ -1,6 +1,7 @@
 """Placas tipográficas de marca (intro, cierre, text_card) con Pillow. Recurso propio, sin licencias externas."""
 from __future__ import annotations
 
+import os
 import subprocess
 import textwrap
 from functools import lru_cache
@@ -9,10 +10,27 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFilter, ImageFont
 
 
+_WIN_FONTS = {"inter": ["Inter-Bold.ttf", "Inter.ttf", "segoeuib.ttf"], "dejavu sans mono": ["consola.ttf"]}
+
+
 @lru_cache(maxsize=None)
 def font_path(family: str) -> str:
-    out = subprocess.run(["fc-match", "-f", "%{file}", family], capture_output=True, text=True).stdout.strip()
-    return out or "DejaVuSans-Bold.ttf"
+    """Ruta a la tipografía: fc-match en Linux/macOS; en Windows (sin fontconfig) busca en las carpetas de fuentes."""
+    try:
+        out = subprocess.run(["fc-match", "-f", "%{file}", family], capture_output=True, text=True).stdout.strip()
+    except (FileNotFoundError, OSError):
+        out = ""
+    if out:
+        return out
+    dirs = [Path(os.environ.get("WINDIR", r"C:\Windows")) / "Fonts",
+            Path(os.environ.get("LOCALAPPDATA", "")) / "Microsoft" / "Windows" / "Fonts"]
+    names = _WIN_FONTS.get(family.lower(), []) + [family.replace(" ", "") + ".ttf", family.replace(" ", "") + "-Bold.ttf",
+                                                  "arialbd.ttf", "segoeuib.ttf"]
+    for name in names:
+        for d in dirs:
+            if (d / name).is_file():
+                return str(d / name)
+    return "DejaVuSans-Bold.ttf"
 
 
 def _rgb(hex_color: str) -> tuple[int, int, int]:

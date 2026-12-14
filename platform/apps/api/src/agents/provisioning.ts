@@ -148,3 +148,22 @@ export async function issueToken(ownerDb: TenantDb, orgId: string, userId: strin
   });
   return token;
 }
+
+/** A service member (role operator) for the GOS production worker, with its token. Returned once. */
+export async function createWorkerUser(ownerDb: TenantDb, pool: { connect(): Promise<PoolClient> }, orgId: string, slug: string): Promise<{ userId: string; token: string }> {
+  const client = await pool.connect();
+  let userId: string;
+  try {
+    userId = await newId(client);
+  } finally {
+    client.release();
+  }
+  const token = generateApiToken();
+  await ownerDb.withTenant(orgId, async (c) => {
+    await c.query('INSERT INTO users (id, email, display_name) VALUES ($1, $2, $3)', [userId, `gos-worker@${slug}.local`, 'GOS worker']);
+    await c.query("INSERT INTO memberships (organization_id, user_id, role) VALUES ($1, $2, 'operator')", [orgId, userId]);
+    await c.query('INSERT INTO api_tokens (user_id, token_hash, label) VALUES ($1, $2, $3)', [userId, hashApiToken(token), 'gos-worker']);
+    await recordAudit(c, { ...SYSTEM, action: 'api_token.issued', targetType: 'user', targetId: userId, payload: { label: 'gos-worker' } });
+  });
+  return { userId, token };
+}
