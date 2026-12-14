@@ -42,13 +42,14 @@ def auto_select(item: Item, scenes: list[int] | None = None, overwrite: bool = F
         except ImageSearchError as exc:
             report[sc.id] = {"error": str(exc)}
             continue
-        chosen = []
+        chosen, failed = [], []
         for c in candidates:
             if len(chosen) >= v.images:
                 break
             try:
                 f = download(c, stock_dir)
-            except ImageSearchError:
+            except ImageSearchError as exc:
+                failed.append(str(exc)[:160])
                 continue
             rel = f"assets/stock/{f.name}"
             if rel in used:
@@ -58,6 +59,7 @@ def auto_select(item: Item, scenes: list[int] | None = None, overwrite: bool = F
             used.add(rel)
         if chosen:
             visuals[str(sc.id)] = chosen
-        report[sc.id] = {"query": v.query, "found": len(candidates), "chosen": chosen}
+        report[sc.id] = {"query": v.query, "found": len(candidates), "chosen": chosen,
+                         **({"download_errors": failed[:3]} if failed and not chosen else {})}
     visuals_path(item).write_text(json.dumps(visuals, indent=2, ensure_ascii=False), encoding="utf-8")
     return report

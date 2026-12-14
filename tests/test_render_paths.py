@@ -19,3 +19,10 @@ def test_font_path_without_fontconfig(monkeypatch, tmp_path):
     cards.font_path.cache_clear()
     assert cards.font_path("Inter") == str(fonts / "arialbd.ttf")
     cards.font_path.cache_clear()
+
+
+def test_query_variants_shorten_studio_queries():
+    from gos.images.search import query_variants
+    v = query_variants("brown duck canvas work jacket isolated product photo")
+    assert v[0] == "brown duck canvas work jacket isolated product photo"
+    assert "brown duck canvas work" in v and "brown duck" in v

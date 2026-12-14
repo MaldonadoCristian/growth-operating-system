@@ -76,7 +76,7 @@ Formato (JSON, lo produce el video automáticamente):
 - Entre ${piece.words_min} y ${piece.words_max} palabras narradas en total (escenas + cta). Frases cortas para leer en voz alta; números escritos en palabras.
 - 5 a 10 escenas con id 1, 2, 3…; la escena 1 empieza con el hook elegido. "hooks": 3 opciones, incluida la elegida.
 - "pillar": uno de los pilares del perfil de marca (su id).
-- visual.kind: "text_card" (on_screen de 2 a 5 palabras), "image" (query descriptiva en inglés, images 1–4) o "motion" (motion.type kinetic, counter, swatches, list o timeline, con motion.lines). Campos que no aplican: "" o []. images: 1 si no es imagen.
+- visual.kind: "text_card" (on_screen de 2 a 5 palabras), "image" (query en inglés de 2 a 4 palabras con lo que se ve, sin términos de estudio como isolated, macro o flat lay; images 1–4) o "motion" (motion.type kinetic, counter, swatches, list o timeline, con motion.lines). Campos que no aplican: "" o []. images: 1 si no es imagen.
 - visual.proposal: qué se ve y por qué. Nunca presentes una imagen generada como foto histórica real.
 - "sources": las fuentes de la investigación (título, URL, qué respalda) para cada dato que uses; no uses datos marcados [SIN FUENTE] ni inventes URLs.
 - "voice_direction": etiqueta de interpretación por escena, ej. {"scene":"1","tag":"[intrigued]"} y una con scene "cta".

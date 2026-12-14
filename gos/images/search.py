@@ -27,13 +27,21 @@ class ImageSearchError(Exception):
     pass
 
 
+_last_call = [0.0]
+MIN_INTERVAL = 1.5   # segundos entre consultas al mismo servicio: evita el bloqueo anti-bots
+
+
 def _get(url: str, params: dict | None = None, tries: int = 3):
     import requests
 
     for attempt in range(tries):
+        gap = time.monotonic() - _last_call[0]
+        if gap < MIN_INTERVAL:
+            time.sleep(MIN_INTERVAL - gap)
         r = requests.get(url, params=params, headers={"User-Agent": UA}, timeout=40)
-        if r.status_code == 429 and attempt < tries - 1:
-            wait = 30
+        _last_call[0] = time.monotonic()
+        if r.status_code in (403, 429) and attempt < tries - 1:
+            wait = 30 if r.status_code == 429 else 10 * (attempt + 1)
             m = re.search(r"(\d+) seconds", r.text)
             if m:
                 wait = min(int(m.group(1)) + 2, 200)
@@ -114,17 +122,36 @@ def search_wikimedia(query: str, limit: int = 20) -> list[dict[str, Any]]:
     return out
 
 
+# Palabras de "foto de estudio" que los bancos libres casi nunca tienen en sus títulos.
+_NOISE = {"isolated", "product", "photo", "photograph", "photography", "image", "macro", "close", "up", "closeup",
+          "flat", "lay", "studio", "background", "on", "of", "the", "a", "an", "and", "with", "in", "no", "logo",
+          "side", "by", "shot", "view", "black", "white", "plain", "detail", "archival"}
+
+
+def query_variants(query: str) -> list[str]:
+    """La query completa y versiones más cortas: los bancos libres exigen todas las palabras."""
+    words = query.split()
+    core = [w for w in words if w.lower().strip(",.") not in _NOISE] or words
+    out: list[str] = []
+    for cand in (query, " ".join(core), " ".join(core[:4]), " ".join(core[:3]), " ".join(core[:2])):
+        cand = cand.strip()
+        if cand and cand not in out:
+            out.append(cand)
+    return out
+
+
 def search(query: str, providers: list[str] | None = None) -> list[dict[str, Any]]:
     errors = []
-    for prov in providers or ["wikimedia", "openverse"]:
-        try:
-            found = search_wikimedia(query) if prov == "wikimedia" else search_openverse(query)
-            if found:
-                return found
-        except ImageSearchError as exc:
-            errors.append(str(exc))
+    for q in query_variants(query):
+        for prov in providers or ["wikimedia", "openverse"]:
+            try:
+                found = search_wikimedia(q) if prov == "wikimedia" else search_openverse(q)
+                if found:
+                    return found
+            except ImageSearchError as exc:
+                errors.append(str(exc))
     if errors:
-        raise ImageSearchError(" | ".join(errors))
+        raise ImageSearchError(" | ".join(errors[-3:]))
     return []
 
 
