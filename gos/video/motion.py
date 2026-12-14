@@ -6,6 +6,7 @@ list (palabras que se suceden), timeline (línea de tiempo que se dibuja). Recur
 from __future__ import annotations
 
 import math
+import re
 import subprocess
 from pathlib import Path
 from typing import Any, Callable
@@ -101,6 +102,14 @@ def kinetic(params: dict, visual: dict, W: int, H: int) -> Callable[[float, floa
 
 
 def counter(params: dict, visual: dict, W: int, H: int) -> Callable[[float, float], Image.Image]:
+    if "to" not in params:
+        # Guiones del Core: el número viene en lines[0] ("38" o "38 camisetas") y la etiqueta en el resto.
+        lines = [str(x) for x in params.get("lines") or []]
+        m = re.fullmatch(r"\s*(\d{1,3}(?:[.,]\d{3})*|\d+)\s*(.*)", lines[0]) if lines else None
+        if not m:   # "US$9,3 millones" no es un conteo entero: se muestra como texto animado
+            return kinetic({**params, "type": "kinetic", "lines": lines or ["—"]}, visual, W, H)
+        params = {**params, "to": int(re.sub(r"[.,]", "", m.group(1))),
+                  "label": params.get("label") or " ".join(x for x in [m.group(2), *lines[1:]] if x)}
     start, end = int(params.get("from", 0)), int(params.get("to", 100))
     label = params.get("label", "")
     bg = _background(visual, W, H, params.get("variant", 2))

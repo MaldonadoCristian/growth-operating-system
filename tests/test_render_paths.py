@@ -43,3 +43,16 @@ def test_pixabay_is_tried_first_when_key_present(monkeypatch):
         "wikimedia": lambda q: [], "openverse": lambda q: []})
     monkeypatch.setattr("gos.config.env", lambda k, d=None: "x" if k == "PIXABAY_API_KEY" else d)
     assert s.search("work jacket winter street", ["openverse", "wikimedia"])[0]["provider"] == "pixabay"
+
+
+def test_counter_reads_number_from_core_lines(monkeypatch):
+    VIS = {"font_title": "Inter", "font_body": "Inter"}
+    from gos.video import motion
+    seen = {}
+    monkeypatch.setattr(motion, "kinetic", lambda p, *a: seen.setdefault("kinetic", p))
+    monkeypatch.setattr(motion, "_background", lambda *a: seen.setdefault("bg", True))
+    monkeypatch.setattr(motion, "_font", lambda *a: None)
+    motion.counter({"type": "counter", "lines": ["US$9,3 millones", "Sotheby's"]}, VIS, 1080, 1920)
+    assert seen["kinetic"]["lines"][0] == "US$9,3 millones"
+    frame = motion.counter({"type": "counter", "lines": ["38", "camisetas"]}, VIS, 1080, 1920)
+    assert callable(frame) and "bg" in seen
