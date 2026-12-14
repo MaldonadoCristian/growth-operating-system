@@ -33,6 +33,24 @@ Sin `--go`, `publish` y `publish-due` sólo simulan (muestran qué harían, sin 
    ```
 6. Prueba: `python -m gos publish <id> --platform instagram` (simula) y después con `--go`.
 
+## Carruseles de Instagram
+
+Los carruseles (2 a 10 imágenes) se publican **siempre en modo real**: Instagram no tiene "Trial" para carruseles.
+Por eso necesitan `GOS_PUBLISH_ALLOW_LIVE=yes` en el `.env` y un turno con `mode: live` en el calendario.
+
+1. Además de los permisos de arriba, el token necesita `pages_manage_posts` y `pages_show_list`.
+   La API de Instagram sólo acepta imágenes por URL pública: el GOS sube cada slide como **foto no publicada**
+   de tu Página de Facebook (no aparece en el feed) y le pasa esa URL a Instagram. No hace falta otro hosting.
+2. En el `.env`: `FB_PAGE_ID=...` (el ID de la Página vinculada a @bluemoney.ind, sale en `GET /me/accounts`).
+3. Importar las slides ya diseñadas (PNG o JPG, se convierten a JPEG):
+   ```
+   python -m gos carousel-import --brand bluemoney --topic "..." --pillar educacion --slides carpeta --caption caption.txt
+   ```
+4. Revisarlas y aprobarlas vos: `python -m gos approve-publish <id> --by "Cristian"`.
+5. Programar en fechas exactas: `python -m gos schedule --brand bluemoney --dates 2026-12-14,2026-12-16 --at 19:00 --mode live --platform instagram <id1> <id2>`.
+6. Probar sin publicar: `python -m gos publish <id> --platform instagram --mode live` (simula). El Programador de tareas
+   (`publish-due --go`) lo publica cuando vence el turno.
+
 ## Conectar TikTok (una sola vez, ~20 min + revisión de la app)
 
 1. En [developers.tiktok.com](https://developers.tiktok.com/) creá una app, agregá **Login Kit** y **Content Posting API**, y activá **Direct Post**.

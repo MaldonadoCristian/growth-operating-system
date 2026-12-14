@@ -8,6 +8,12 @@ slots:
   - tiktok
   mode: test
   done: {}
+- id: bluemoney-20261214-carrusel-tu-prenda-te-dice-su
+  when: 2026-12-14 19:00
+  platforms:
+  - instagram
+  mode: live
+  done: {}
 - id: bluemoney-20261211-run-dmc-y-adidas-la-publicidad
   when: 2026-12-15 19:00
   platforms:
@@ -22,6 +28,12 @@ slots:
   - tiktok
   mode: test
   done: {}
+- id: bluemoney-20261214-carrusel-champion-reverse-weave
+  when: 2026-12-16 19:00
+  platforms:
+  - instagram
+  mode: live
+  done: {}
 - id: bluemoney-20261211-tommy-hilfiger-y-snoop-dogg-el
   when: 2026-12-17 19:00
   platforms:
@@ -35,6 +47,12 @@ slots:
   - instagram
   - tiktok
   mode: test
+  done: {}
+- id: bluemoney-20261214-carrusel-tipos-de-personas
+  when: 2026-12-18 19:00
+  platforms:
+  - instagram
+  mode: live
   done: {}
 - id: bluemoney-20261211-stussy-la-firma-con-fibron-que
   when: 2026-12-19 19:00
